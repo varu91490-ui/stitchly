@@ -1,9 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Mic, MicOff, Check, X, AlertCircle, RefreshCw, HelpCircle, Volume2, Plus, Trash2, Sparkles } from 'lucide-react';
+import {
+  Mic,
+  MicOff,
+  Check,
+  X,
+  AlertCircle,
+  RefreshCw,
+  HelpCircle,
+  Volume2,
+  Plus,
+  Trash2,
+  Sparkles,
+  Scissors,
+  CheckCircle2
+} from 'lucide-react';
 import { useKannadaVoice } from '../hooks/useKannadaVoice';
 import { voiceService } from '../services/voice';
 import { VoiceParseResponse, ExtractedGarment, MatchedCustomer } from '../types';
-import { GARMENT_OPTIONS, VOICE_SAMPLE_COMMANDS } from '../constants/kannada';
+import { useTranslation } from '../i18n/LanguageContext';
 
 interface VoiceAssistantModalProps {
   isOpen: boolean;
@@ -12,6 +26,8 @@ interface VoiceAssistantModalProps {
 }
 
 export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ isOpen, onClose, onSuccess }) => {
+  const { t, language } = useTranslation();
+
   const {
     isListening,
     transcript,
@@ -20,8 +36,8 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ isOpen
     isSupported,
     startListening,
     stopListening,
-    speakText
-  } = useKannadaVoice();
+    speakText,
+  } = useKannadaVoice(language);
 
   const [mode, setMode] = useState<'RECORD' | 'QUERY'>('RECORD');
   const [draftId, setDraftId] = useState<number | null>(null);
@@ -98,7 +114,6 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ isOpen
           setMatchedCustomers(res.matched_customers);
         } else {
           setIsAmbiguous(false);
-          setMatchedCustomers([]);
         }
 
         if (res.garments && res.garments.length > 0) {
@@ -106,355 +121,291 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ isOpen
         }
         if (res.total_amount) setTotalAmount(res.total_amount.toString());
         if (res.advance_amount) setAdvanceAmount(res.advance_amount.toString());
-        if (res.delivery_date) setDeliveryDate(res.delivery_date);
+        const dDate = res.expected_delivery_date || res.delivery_date;
+        if (dDate) {
+          const d = new Date(dDate);
+          setDeliveryDate(d.toISOString().split('T')[0]);
+        }
 
-        speakText(res.kannada_summary);
+        // Voice summary confirmation
+        if (res.kannada_summary) {
+          speakText(res.kannada_summary);
+        }
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'ಮಾಹಿತಿ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸುವಲ್ಲಿ ದೋಷ ಉಂಟಾಗಿದೆ');
+      setErrorMessage(err.message || 'ಧ್ವನಿ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const handleConfirmOrder = async () => {
-    if (!draftId) {
-      setErrorMessage('ಮೊದಲು ಧ್ವನಿ ಮೂಲಕ ಮಾಹಿತಿಯನ್ನು ಮಾತನಾಡಿ');
-      return;
-    }
-    if (!customerName.trim() && !customerId) {
-      setErrorMessage('ಗ್ರಾಹಕರ ಹೆಸರು ಕಡ್ಡಾಯವಾಗಿದೆ');
-      return;
-    }
-    if (isAmbiguous && !customerId) {
-      setErrorMessage('ದಯವಿಟ್ಟು ಸರಿಯಾದ ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ');
-      return;
-    }
+  const handleSelectCustomer = (c: MatchedCustomer) => {
+    setCustomerId(c.id);
+    setCustomerName(c.name);
+    setIsAmbiguous(false);
+  };
 
+  const handleConfirmOrder = async () => {
+    if (!draftId) return;
     setIsProcessing(true);
     setErrorMessage(null);
 
     try {
       await voiceService.confirmDraft(draftId, {
         customer_name: customerName,
-        customer_id: customerId,
+        customer_id: customerId || undefined,
         garments,
-        total_amount: totalAmount ? parseFloat(totalAmount) : null,
-        advance_amount: advanceAmount ? parseFloat(advanceAmount) : null,
-        delivery_date: deliveryDate || null,
+        total_amount: totalAmount ? parseFloat(totalAmount) : undefined,
+        advance_amount: advanceAmount ? parseFloat(advanceAmount) : undefined,
+        expected_delivery_date: deliveryDate ? new Date(deliveryDate).toISOString() : undefined,
       });
 
-      speakText('ಆರ್ಡರ್ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ');
       onSuccess();
       onClose();
     } catch (err: any) {
-      setErrorMessage(err.message || 'ಆರ್ಡರ್ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+      setErrorMessage(err.message || 'ಆರ್ಡರ್ ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ');
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const sampleCommandsByLang: Record<string, string[]> = {
+    kn: [
+      'ಪ್ರಿಯಾಂಕಾ ಎರಡು ಬ್ಲೌಸ್ ಕೊಟ್ಟಿದ್ದಾರೆ',
+      'ಒಟ್ಟು ಸಾವಿರ ರೂಪಾಯಿ, ಐನೂರು ಅಡ್ವಾನ್ಸ್',
+      'ನಾಳೆ ಸಂಜೆ ಐದು ಗಂಟೆಗೆ ಕೊಡಬೇಕು',
+      'ಇವತ್ತು ಎಷ್ಟು ಹಣ ಬಂತು?',
+    ],
+    en: [
+      'Priyanka gave two bridal blouses',
+      'Total 1200 rupees, 500 advance',
+      'Deliver by 15th of this month',
+      'How much money collected today?',
+    ],
+    hi: [
+      'सुनीता ने दो ब्लाउज़ दिए हैं',
+      'कुल एक हज़ार रुपये, पाँच सौ एडवांस',
+      'पंद्रह तारीख को डिलीवरी देनी है',
+      'आज कितना रुपया आया?',
+    ],
+  };
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border border-violet-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#29213D]/60 backdrop-blur-sm overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-royal-lg border border-[#DDD0FF] max-h-[90vh] flex flex-col my-auto overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-violet-950 via-indigo-900 to-purple-950 text-white border-b border-violet-800/40">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#DDD0FF]/60 bg-[#F7F4FF]">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center shadow-glow-amber">
-              <Mic className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#7653C9] to-[#A78BFA] text-white flex items-center justify-center shadow-royal">
+              <Sparkles className="w-5 h-5 text-amber-300" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-wide flex items-center space-x-1.5">
-                <span>ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ</span>
-                <Sparkles className="w-4 h-4 text-amber-300" />
+              <h2 className="text-base sm:text-lg font-black text-[#29213D]">
+                {t.voiceModalTitle}
               </h2>
-              <p className="text-[11px] text-violet-200 font-medium">ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್-ಕನ್ನಡ ಮಿಶ್ರಣದಲ್ಲಿ ಮಾತನಾಡಿ</p>
+              <p className="text-xs text-[#7653C9] font-semibold">
+                {language === 'kn' ? 'ಕನ್ನಡ' : language === 'hi' ? 'हिन्दी' : 'English'} • Speech AI
+              </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-white/10 text-violet-200 hover:text-white transition-colors"
+            className="p-1.5 rounded-xl hover:bg-slate-200 text-slate-500 transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Mode Switcher */}
-        <div className="flex bg-slate-100/80 p-1.5 border-b border-slate-200">
+        {/* Mode Selector */}
+        <div className="flex bg-[#F7F4FF] p-1 border-b border-[#DDD0FF]/40">
           <button
-            onClick={() => { setMode('RECORD'); setQueryResponse(null); }}
-            className={`flex-1 py-2.5 text-center font-black text-xs sm:text-sm rounded-2xl transition-all ${
-              mode === 'RECORD'
-                ? 'bg-white text-violet-700 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+            type="button"
+            onClick={() => { setMode('RECORD'); resetForm(); }}
+            className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all ${
+              mode === 'RECORD' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-500 hover:text-[#29213D]'
             }`}
           >
-            ಹೊಸ ಆರ್ಡರ್ / ಮಾಹಿತಿ
+            {language === 'kn' ? 'ಆರ್ಡರ್ ನಮೂದು (Record Order)' : language === 'hi' ? 'ऑर्डर दर्ज करें' : 'Record Order'}
           </button>
           <button
+            type="button"
             onClick={() => { setMode('QUERY'); resetForm(); }}
-            className={`flex-1 py-2.5 text-center font-black text-xs sm:text-sm rounded-2xl transition-all ${
-              mode === 'QUERY'
-                ? 'bg-white text-violet-700 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+            className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all ${
+              mode === 'QUERY' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-500 hover:text-[#29213D]'
             }`}
           >
-            ಪ್ರಶ್ನೆ ಕೇಳಿ (Search)
+            {language === 'kn' ? 'ಲೆಕ್ಕ ಕೇಳಿ (Query Insights)' : language === 'hi' ? 'लेखा-जोखा पूछें' : 'Voice Insights'}
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        {/* Scrollable Content */}
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
           
-          {/* Radiant Jewel Mic Button & Status */}
-          <div className="flex flex-col items-center justify-center py-6 px-4 space-y-3 bg-gradient-to-b from-violet-50/60 via-purple-50/30 to-white rounded-3xl border border-violet-100 shadow-sm">
+          {/* Mic Button & Status */}
+          <div className="flex flex-col items-center justify-center py-4 bg-[#F7F4FF] rounded-3xl border border-[#DDD0FF]">
             <button
               type="button"
               onClick={isListening ? stopListening : startListening}
-              className={`w-20 h-20 rounded-full flex items-center justify-center shadow-glow-violet transition-all active:scale-90 ${
+              className={`w-20 h-20 rounded-full flex items-center justify-center transition-all ${
                 isListening
-                  ? 'bg-gradient-to-tr from-rose-600 to-red-600 text-white animate-mic ring-4 ring-rose-200'
-                  : 'bg-gradient-to-tr from-violet-600 via-indigo-600 to-purple-700 hover:from-violet-700 hover:to-indigo-800 text-white ring-4 ring-violet-200'
+                  ? 'bg-rose-500 text-white animate-mic shadow-lg'
+                  : 'bg-gradient-to-tr from-[#7653C9] to-[#A78BFA] text-white shadow-royal hover:scale-105'
               }`}
             >
-              {isListening ? <MicOff className="w-9 h-9" /> : <Mic className="w-9 h-9 text-amber-200" />}
+              {isListening ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
             </button>
-            
-            <p className="font-bold text-sm text-slate-700">
-              {isListening ? (
-                <span className="text-rose-600 animate-pulse font-black">
-                  ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದೆ... ಈಗ ಮಾತನಾಡಿ
-                </span>
-              ) : (
-                'ಮೈಕ್ ಒತ್ತಿ ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಿ'
-              )}
+            <p className="mt-3 text-xs sm:text-sm font-bold text-[#29213D]">
+              {isListening ? t.voiceStatusListening : t.voiceStatusIdle}
             </p>
-
-            {/* Live Transcript / Manual input */}
-            <div className="w-full px-2">
-              <input
-                type="text"
-                value={transcript}
-                onChange={(e) => setTranscript(e.target.value)}
-                placeholder={mode === 'RECORD' ? 'ಉದಾ: ಲಕ್ಷ್ಮಿ ಎರಡು ಬ್ಲೌಸ್, ಒಟ್ಟು ಸಾವಿರ...' : 'ಉದಾ: ಇವತ್ತು ಎಷ್ಟು ಹಣ ಬಂತು?'}
-                className="w-full text-center bg-white border border-slate-300 rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm"
-              />
-            </div>
-            
-            {/* Quick Process Button for Manual / Finished Text */}
-            {transcript && !isListening && (
-              <button
-                type="button"
-                onClick={() => handleProcessSpeech(transcript)}
-                disabled={isProcessing}
-                className="px-6 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black flex items-center space-x-1.5 shadow-glow-violet transition-all active:scale-95"
-              >
-                {isProcessing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                <span>ಪರಿಶೀಲಿಸಿ (Process)</span>
-              </button>
+            {isProcessing && (
+              <span className="text-[11px] font-semibold text-[#7653C9] mt-1 animate-pulse">
+                {t.voiceStatusProcessing}
+              </span>
             )}
           </div>
 
-          {/* Voice Errors or browser warnings */}
-          {voiceError && (
-            <div className="flex items-center space-x-2 p-3.5 bg-amber-50 text-amber-900 rounded-2xl text-xs font-semibold border border-amber-200">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 text-amber-600" />
-              <span>{voiceError}</span>
+          {/* Transcript display */}
+          {transcript && (
+            <div className="p-3.5 bg-white rounded-2xl border border-[#DDD0FF] space-y-1">
+              <span className="text-[11px] font-bold text-slate-400 block">{t.voiceTranscriptLabel}</span>
+              <p className="text-sm font-black text-[#29213D]">"{transcript}"</p>
             </div>
           )}
 
-          {errorMessage && (
-            <div className="flex items-center space-x-2 p-3.5 bg-rose-50 text-rose-900 rounded-2xl text-xs font-semibold border border-rose-200">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-600" />
-              <span>{errorMessage}</span>
+          {/* Query Response */}
+          {queryResponse && (
+            <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-1">
+              <span className="text-xs font-bold text-emerald-800 block">ಉತ್ತರ (AI Response):</span>
+              <p className="text-sm font-black text-emerald-950">{queryResponse}</p>
             </div>
           )}
 
-          {/* QUERY MODE RESULT */}
-          {mode === 'QUERY' && queryResponse && (
-            <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl space-y-2.5 shadow-sm">
-              <div className="flex items-center justify-between text-emerald-900">
-                <span className="font-black flex items-center space-x-1.5 text-sm">
-                  <Volume2 className="w-5 h-5 text-emerald-600" />
-                  <span>ಉತ್ತರ:</span>
+          {/* Structured Order Draft Card */}
+          {draftId && mode === 'RECORD' && (
+            <div className="p-4 bg-[#F7F4FF] rounded-3xl border border-[#DDD0FF] space-y-3">
+              <div className="flex justify-between items-center border-b border-[#DDD0FF]/60 pb-2">
+                <span className="text-xs font-black text-[#7653C9] uppercase">
+                  {t.voiceParsedCardTitle}
                 </span>
-                <button
-                  onClick={() => speakText(queryResponse)}
-                  className="text-xs bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-black px-2.5 py-1 rounded-lg transition-colors"
-                >
-                  ಧ್ವನಿ ಕೇಳಿ
-                </button>
-              </div>
-              <p className="text-base font-extrabold text-slate-900">{queryResponse}</p>
-            </div>
-          )}
-
-          {/* RECORD MODE: EXTRACTED DRAFT CARD */}
-          {mode === 'RECORD' && (customerName || garments.length > 0 || totalAmount) && (
-            <div className="bg-white border-2 border-violet-200 rounded-3xl p-4.5 space-y-3.5 shadow-md">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center space-x-1.5">
-                  <span>ಗುರುತಿಸಲಾದ ವಿವರಗಳು</span>
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                </h3>
-                <span className="text-[11px] bg-violet-100 text-violet-800 px-2.5 py-0.5 rounded-full font-black">
-                  ಕರಡು #{draftId || 'ಹೊಸದು'}
+                <span className="text-[10px] font-bold bg-white text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                  AI Draft #{draftId}
                 </span>
               </div>
 
-              {/* Ambiguity Resolution Alert */}
+              {kannadaSummary && (
+                <p className="text-xs font-bold text-[#29213D] bg-white p-2.5 rounded-xl border border-[#DDD0FF]/60">
+                  🗣️ {kannadaSummary}
+                </p>
+              )}
+
+              {/* Ambiguous customer matches */}
               {isAmbiguous && matchedCustomers.length > 0 && (
-                <div className="p-3 bg-amber-50 border border-amber-300 rounded-2xl space-y-2">
-                  <p className="text-xs font-black text-amber-950">
-                    ⚠️ '{customerName}' ಹೆಸರಿನಲ್ಲಿ ಹಲವು ಗ್ರಾಹಕರಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಆಯ್ಕೆಮಾಡಿ:
-                  </p>
-                  <div className="grid grid-cols-1 gap-1.5">
-                    {matchedCustomers.map((c) => (
+                <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-200 space-y-1.5">
+                  <span className="text-xs font-bold text-amber-900 block">
+                    ಹೊಂದಾಣಿಕೆಯಾದ ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {matchedCustomers.map((mc) => (
                       <button
-                        key={c.id}
+                        key={mc.id}
                         type="button"
-                        onClick={() => {
-                          setCustomerId(c.id);
-                          setCustomerName(c.name);
-                          setIsAmbiguous(false);
-                        }}
-                        className={`text-left p-2.5 rounded-xl border text-xs font-bold flex justify-between items-center transition-all ${
-                          customerId === c.id
-                            ? 'bg-violet-600 text-white border-violet-700 shadow-sm'
-                            : 'bg-white hover:bg-amber-100/70 border-slate-200 text-slate-800'
-                        }`}
+                        onClick={() => handleSelectCustomer(mc)}
+                        className="px-2.5 py-1 text-xs font-bold bg-white border border-amber-300 rounded-lg text-amber-900 hover:bg-amber-100"
                       >
-                        <span>{c.name} ({c.phone || 'ಫೋನ್ ಇಲ್ಲ'})</span>
-                        <span className="text-amber-800 font-black">ಬಾಕಿ: ₹{c.outstanding_balance}</span>
+                        {mc.name} ({mc.phone || 'ನಂಬರ್ ಇಲ್ಲ'})
                       </button>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Customer Field */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">ಗ್ರಾಹಕರ ಹೆಸರು</label>
-                <input
-                  type="text"
-                  value={customerName}
-                  onChange={(e) => {
-                    setCustomerName(e.target.value);
-                    setCustomerId(null);
-                  }}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
-                  placeholder="ಗ್ರಾಹಕರ ಹೆಸರು ನಮೂದಿಸಿ"
-                />
-              </div>
-
-              {/* Garment Items List */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700">ಬಟ್ಟೆಗಳ ವಿವರ</label>
-                  <button
-                    type="button"
-                    onClick={() => setGarments([...garments, { garment_name: 'ಬ್ಲೌಸ್', quantity: 1 }])}
-                    className="text-xs text-violet-700 font-black flex items-center space-x-1 hover:underline"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>ಬಟ್ಟೆ ಸೇರಿಸಿ</span>
-                  </button>
-                </div>
-                <div className="space-y-1.5">
-                  {garments.map((g, idx) => (
-                    <div key={idx} className="flex items-center space-x-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                      <select
-                        value={g.garment_name}
-                        onChange={(e) => {
-                          const updated = [...garments];
-                          updated[idx].garment_name = e.target.value;
-                          setGarments(updated);
-                        }}
-                        className="flex-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm font-bold"
-                      >
-                        {GARMENT_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        min="1"
-                        value={g.quantity}
-                        onChange={(e) => {
-                          const updated = [...garments];
-                          updated[idx].quantity = parseInt(e.target.value) || 1;
-                          setGarments(updated);
-                        }}
-                        className="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm text-center font-black"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setGarments(garments.filter((_, i) => i !== idx))}
-                        className="text-rose-500 hover:text-rose-700 p-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Amounts Grid */}
-              <div className="grid grid-cols-2 gap-2.5">
+              {/* Editable Fields */}
+              <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">ಒಟ್ಟು ಮೊತ್ತ (₹)</label>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-0.5">{t.customerName}</label>
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#DDD0FF] rounded-xl font-bold text-[#29213D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-0.5">{t.deliveryDate}</label>
+                  <input
+                    type="date"
+                    value={deliveryDate}
+                    onChange={(e) => setDeliveryDate(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#DDD0FF] rounded-xl font-bold text-[#29213D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-0.5">{t.totalAmount} (₹)</label>
                   <input
                     type="number"
                     value={totalAmount}
                     onChange={(e) => setTotalAmount(e.target.value)}
-                    placeholder="ಉದಾ: 1000"
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-black text-emerald-700 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#DDD0FF] rounded-xl font-bold text-[#29213D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">ಅಡ್ವಾನ್ಸ್ ಹಣ (₹)</label>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-0.5">{t.advancePaid} (₹)</label>
                   <input
                     type="number"
                     value={advanceAmount}
                     onChange={(e) => setAdvanceAmount(e.target.value)}
-                    placeholder="ಉದಾ: 500"
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-black text-violet-700 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#DDD0FF] rounded-xl font-bold text-[#29213D]"
                   />
                 </div>
               </div>
 
-              {/* Delivery Date */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">ವಿತರಣಾ ದಿನಾಂಕ</label>
-                <input
-                  type="date"
-                  value={deliveryDate}
-                  onChange={(e) => setDeliveryDate(e.target.value)}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none"
-                />
-              </div>
+              {/* Garment list */}
+              {garments.length > 0 && (
+                <div className="space-y-1 pt-1">
+                  <span className="text-[11px] font-bold text-slate-500 block">{t.garments}:</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {garments.map((g, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2.5 py-1 rounded-xl bg-white border border-[#DDD0FF] text-xs font-bold text-[#29213D]"
+                      >
+                        {g.garment_name} x {g.quantity}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleConfirmOrder}
+                disabled={isProcessing}
+                className="w-full py-2.5 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-xl text-xs sm:text-sm font-black shadow-royal flex items-center justify-center space-x-1.5 transition-all"
+              >
+                <Check className="w-4 h-4 text-amber-300" />
+                <span>{isProcessing ? t.loading : t.voiceSaveOrderBtn}</span>
+              </button>
             </div>
           )}
 
-          {/* Sample Prompts Hint */}
-          <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-            <p className="text-xs font-black text-slate-600 mb-1.5 flex items-center space-x-1">
-              <HelpCircle className="w-3.5 h-3.5 text-violet-600" />
-              <span>ಹೀಗೆ ಮಾತನಾಡಬಹುದು:</span>
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {VOICE_SAMPLE_COMMANDS.map((cmd, i) => (
+          {/* Sample Commands */}
+          <div className="pt-2">
+            <span className="text-xs font-bold text-slate-500 block mb-2">
+              💡 {t.voiceTryCommandsTitle}
+            </span>
+            <div className="space-y-1.5">
+              {(sampleCommandsByLang[language] || sampleCommandsByLang.kn).map((cmd, idx) => (
                 <button
-                  key={i}
+                  key={idx}
                   type="button"
                   onClick={() => {
                     setTranscript(cmd);
                     handleProcessSpeech(cmd);
                   }}
-                  className="text-xs bg-white hover:bg-violet-50 border border-slate-200 hover:border-violet-300 rounded-full px-3 py-1 text-slate-700 font-medium transition-colors"
+                  className="w-full text-left px-3 py-2 rounded-xl bg-[#F7F4FF] hover:bg-[#DDD0FF]/40 border border-[#DDD0FF]/60 text-xs font-semibold text-[#29213D] transition-colors"
                 >
                   "{cmd}"
                 </button>
@@ -462,33 +413,6 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ isOpen
             </div>
           </div>
 
-        </div>
-
-        {/* Modal Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex space-x-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 py-3 px-4 bg-white hover:bg-slate-100 text-slate-700 rounded-2xl font-black text-sm border border-slate-200 transition-colors"
-          >
-            ರದ್ದುಮಾಡಿ
-          </button>
-          
-          {mode === 'RECORD' && (
-            <button
-              type="button"
-              onClick={handleConfirmOrder}
-              disabled={isProcessing || (!customerName && !customerId)}
-              className={`flex-1 py-3 px-4 rounded-2xl font-black text-sm text-white shadow-lg flex items-center justify-center space-x-2 transition-all ${
-                isProcessing || (!customerName && !customerId)
-                  ? 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
-                  : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-glow-violet active:scale-95'
-              }`}
-            >
-              {isProcessing ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
-              <span>ಖಚಿತಪಡಿಸಿ ಉಳಿಸಿ</span>
-            </button>
-          )}
         </div>
 
       </div>

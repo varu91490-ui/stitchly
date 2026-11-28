@@ -14,17 +14,27 @@ export const customerService = {
     return request<Customer>(`/customers/${id}`);
   },
 
-  async create(name: string, phone?: string, notes?: string): Promise<Customer> {
+  async create(name: string, phone?: string, notes?: string, address?: string): Promise<Customer> {
     return request<Customer>('/customers/', {
       method: 'POST',
-      body: JSON.stringify({ name, phone: phone || null, notes: notes || null }),
+      body: JSON.stringify({
+        name,
+        phone: phone || null,
+        notes: notes || null,
+        address: address || null,
+      }),
     });
   },
 
-  async update(id: number, name?: string, phone?: string, notes?: string): Promise<Customer> {
+  async update(id: number, name?: string, phone?: string, notes?: string, address?: string): Promise<Customer> {
     return request<Customer>(`/customers/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ name, phone: phone || null, notes: notes || null }),
+      body: JSON.stringify({
+        name,
+        phone: phone || null,
+        notes: notes || null,
+        address: address || null,
+      }),
     });
   }
 };

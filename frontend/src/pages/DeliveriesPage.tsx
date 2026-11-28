@@ -2,20 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { orderService } from '../services/orders';
 import { Order } from '../types';
-import { ORDER_STATUS_MAP } from '../constants/kannada';
-import { Truck, Calendar, CheckCircle2, Clock, AlertTriangle, PackageCheck } from 'lucide-react';
-
-const TABS = [
-  { key: 'today', label: 'ಇಂದು (Today)', icon: Calendar },
-  { key: 'tomorrow', label: 'ನಾಳೆ (Tomorrow)', icon: Clock },
-  { key: 'overdue', label: 'ಮೀರಿದ ದಿನಾಂಕ', icon: AlertTriangle },
-  { key: 'upcoming', label: 'ಮುಂಬರುವ ದಿನಗಳು', icon: Truck },
-];
+import { useTranslation } from '../i18n/LanguageContext';
+import { Truck, Calendar, Clock, AlertTriangle, PackageCheck } from 'lucide-react';
 
 export const DeliveriesPage: React.FC = () => {
+  const { t, language } = useTranslation();
   const [activeTab, setActiveTab] = useState<string>('today');
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  const tabs = [
+    { key: 'today', label: t.todayDeliveries, icon: Calendar },
+    { key: 'tomorrow', label: language === 'kn' ? 'ನಾಳೆ (Tomorrow)' : language === 'hi' ? 'कल (Tomorrow)' : 'Tomorrow', icon: Clock },
+    { key: 'overdue', label: t.overdueDeliveries, icon: AlertTriangle },
+    { key: 'upcoming', label: t.upcomingDeliveries, icon: Truck },
+  ];
 
   const fetchDeliveries = async (tab: string) => {
     try {
@@ -51,35 +52,49 @@ export const DeliveriesPage: React.FC = () => {
     }
   };
 
+  const getStatusBadge = (status: string) => {
+    const s = status.toUpperCase();
+    if (s === 'READY') {
+      return { label: t.statusReady, bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+    }
+    if (s === 'DELIVERED') {
+      return { label: t.statusDelivered, bg: 'bg-purple-100 text-purple-800 border-purple-300' };
+    }
+    if (s === 'CUTTING' || s === 'STITCHING' || s === 'FINISHING' || s === 'IN_PROGRESS') {
+      return { label: t.statusStitching, bg: 'bg-amber-100 text-amber-900 border-amber-300' };
+    }
+    return { label: t.statusNew, bg: 'bg-slate-100 text-slate-800 border-slate-300' };
+  };
+
   return (
     <div className="space-y-4 animate-fadeIn">
       
       {/* Title */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center space-x-2">
-          <Truck className="w-6 h-6 text-violet-700" />
-          <span>ವಿತರಣಾ ನಿರ್ವಹಣೆ (Deliveries)</span>
+        <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
+          <Truck className="w-6 h-6 text-[#7653C9]" />
+          <span>{t.deliveriesTitle}</span>
         </h2>
-        <p className="text-xs text-slate-500 font-semibold">ಗ್ರಾಹಕರಿಗೆ ನೀಡಬೇಕಾದ ಬಟ್ಟೆಗಳ ದಿನಾಂಕ ಮತ್ತು ಸ್ಥಿತಿ</p>
+        <p className="text-xs text-slate-500 font-semibold">{t.appTagline}</p>
       </div>
 
       {/* Filter Tabs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const isActive = activeTab === t.key;
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.key;
           return (
             <button
-              key={t.key}
-              onClick={() => setActiveTab(t.key)}
-              className={`py-3 px-3 rounded-2xl border text-xs sm:text-sm font-black flex items-center justify-center space-x-1.5 transition-all shadow-sm ${
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`py-2.5 px-3 rounded-2xl border text-xs sm:text-sm font-black flex items-center justify-center space-x-1.5 transition-all shadow-sm ${
                 isActive
-                  ? 'bg-gradient-to-r from-violet-700 to-indigo-700 text-white border-violet-800 shadow-glow-violet'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-[#7653C9] text-white border-[#7653C9] shadow-royal'
+                  : 'bg-white text-[#29213D] border-[#DDD0FF] hover:bg-[#F7F4FF]'
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span>{t.label}</span>
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -87,77 +102,81 @@ export const DeliveriesPage: React.FC = () => {
 
       {/* Orders List */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 font-bold">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
+        <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-sm space-y-2">
+        <div className="royal-card p-8 text-center shadow-royal space-y-2">
           <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-600">
             <PackageCheck className="w-8 h-8" />
           </div>
-          <p className="text-slate-800 font-black text-base">ಈ ವಿಭಾಗದಲ್ಲಿ ಯಾವುದೇ ಆರ್ಡರ್ ಇಲ್ಲ!</p>
-          <p className="text-xs text-slate-400 font-medium">ಎಲ್ಲಾ ಬಟ್ಟೆಗಳು ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ವಿತರಿಸಲಾಗಿವೆ.</p>
+          <p className="text-[#29213D] font-black text-base">
+            {language === 'kn' ? 'ಈ ವಿಭಾಗದಲ್ಲಿ ಯಾವುದೇ ಬಾಕಿ ವಿತರಣೆಗಳಿಲ್ಲ!' : 'No pending deliveries in this category!'}
+          </p>
+          <p className="text-xs text-slate-400 font-medium">
+            {language === 'kn' ? 'ಎಲ್ಲಾ ಬಟ್ಟೆಗಳು ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ವಿತರಿಸಲಾಗಿವೆ.' : 'All client garments are up to date.'}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {orders.map((o) => {
-            const statusMeta = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.NEW;
+          {orders.map((order) => {
+            const badge = getStatusBadge(order.status);
             return (
               <div
-                key={o.id}
-                className="bg-white rounded-3xl p-4.5 border border-slate-200/80 shadow-sm space-y-3 hover:border-violet-200 transition-all"
+                key={order.id}
+                className="royal-card p-4 hover:border-[#7653C9]/40 shadow-royal transition-all"
               >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <Link
-                      to={`/customers/${o.customer_id}`}
-                      className="text-base font-black text-slate-900 hover:text-violet-700 transition-colors"
-                    >
-                      {o.customer_name}
-                    </Link>
-                    <p className="text-xs text-slate-600 font-semibold mt-0.5">
-                      {o.items.map((it) => `${it.garment_name} (${it.quantity})`).join(', ')}
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                  <Link to={`/orders/${order.id}`} className="min-w-0 flex-1 block">
+                    <div className="flex items-center space-x-2">
+                      <span className="font-extrabold text-sm text-[#7653C9]">#{order.id}</span>
+                      <h3 className="font-black text-base text-[#29213D] truncate">{order.customer_name || t.customerName}</h3>
+                      <span className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full border ${badge.bg}`}>
+                        {badge.label}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-slate-500 font-semibold mt-1">
+                      {order.items.map((it) => `${it.garment_name} (${it.quantity})`).join(', ') || t.garments}
                     </p>
-                  </div>
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${statusMeta.color} ${statusMeta.bg}`}>
-                    {statusMeta.label}
-                  </span>
-                </div>
 
-                <div className="flex justify-between items-center text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl">
-                  <span>
-                    ವಿತರಣಾ ದಿನಾಂಕ: <strong className="text-slate-900">{o.expected_delivery_date ? new Date(o.expected_delivery_date).toLocaleDateString('kn-IN') : 'ನಿಗದಿಯಾಗಿಲ್ಲ'}</strong>
-                  </span>
-                  <span className="font-black text-rose-600">
-                    ಬಾಕಿ: ₹{o.remaining_balance}
-                  </span>
-                </div>
-
-                {/* Quick Delivery Actions */}
-                <div className="flex space-x-2 pt-1">
-                  {o.status !== 'READY' && o.status !== 'DELIVERED' && (
-                    <button
-                      type="button"
-                      onClick={() => handleMarkReady(o.id)}
-                      className="flex-1 py-2.5 bg-violet-100 hover:bg-violet-200 text-violet-800 rounded-xl text-xs font-bold transition-colors"
-                    >
-                      ಸಿದ್ಧವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ
-                    </button>
-                  )}
-                  {o.status !== 'DELIVERED' && (
-                    <button
-                      type="button"
-                      onClick={() => handleMarkDelivered(o.id)}
-                      className="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black shadow-glow-emerald transition-all flex items-center justify-center space-x-1"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>ಗ್ರಾಹಕರಿಗೆ ನೀಡಲಾಗಿದೆ</span>
-                    </button>
-                  )}
-                  <Link
-                    to={`/orders/${o.id}`}
-                    className="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold"
-                  >
-                    ವಿವರ
+                    <div className="flex items-center space-x-3 text-xs text-slate-500 mt-2">
+                      {order.expected_delivery_date && (
+                        <span className="flex items-center space-x-1 text-[#7653C9] font-bold">
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>{t.deliveryDate}: {new Date(order.expected_delivery_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}</span>
+                        </span>
+                      )}
+                    </div>
                   </Link>
+
+                  <div className="flex sm:flex-col justify-between sm:items-end border-t sm:border-t-0 pt-2 sm:pt-0 border-[#DDD0FF]/40">
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs text-slate-500 font-bold">{t.totalAmount}: ₹{order.total_amount}</p>
+                      <p className={`text-sm font-black ${order.remaining_balance > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+                        {t.balanceDue}: ₹{order.remaining_balance}
+                      </p>
+                    </div>
+
+                    <div className="flex space-x-1.5 mt-2">
+                      {order.status !== 'READY' && order.status !== 'DELIVERED' && (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkReady(order.id)}
+                          className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+                        >
+                          ✓ {t.statusReady}
+                        </button>
+                      )}
+                      {order.status !== 'DELIVERED' && (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkDelivered(order.id)}
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+                        >
+                          ✓ {t.markDelivered}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             );

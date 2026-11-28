@@ -1,10 +1,10 @@
 import os
 from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
-from pydantic_settings import BaseSettings
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "ನನ್ನ ಟೈಲರಿಂಗ್ ಖಾತೆ"
+    PROJECT_NAME: str = "Stitchly - Boutique Management"
     API_V1_STR: str = "/api/v1"
     ENVIRONMENT: str = "development"
     
@@ -43,9 +43,10 @@ class Settings(BaseSettings):
             return v
         return []
 
-    class Config:
-        case_sensitive = True
-        env_file = ".env"
-        extra = "ignore"
+    model_config = SettingsConfigDict(
+        case_sensitive=True,
+        env_file=".env",
+        extra="ignore"
+    )
 
 settings = Settings()

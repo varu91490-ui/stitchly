@@ -1,21 +1,28 @@
 import { request, setAuthToken, removeAuthToken } from './api';
-import { User } from '../types';
-
-export interface TokenResponse {
-  access_token: string;
-  token_type: string;
-  user_id: number;
-  name: string;
-  username: string;
-}
+import { User, TokenResponse } from '../types';
 
 export const authService = {
-  async register(name: string, username: string, password: string): Promise<TokenResponse> {
+  async register(
+    name: string,
+    username: string,
+    password: string,
+    shop_name?: string,
+    phone?: string,
+    preferred_language: string = 'kn'
+  ): Promise<TokenResponse> {
     const data = await request<TokenResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, username, password }),
+      body: JSON.stringify({
+        name,
+        username,
+        password,
+        shop_name: shop_name || name,
+        phone,
+        preferred_language,
+      }),
     });
     setAuthToken(data.access_token);
+    localStorage.setItem('stitchly_user', JSON.stringify(data));
     return data;
   },
 
@@ -44,6 +51,16 @@ export const authService = {
 
     const data: TokenResponse = await response.json();
     setAuthToken(data.access_token);
+    localStorage.setItem('stitchly_user', JSON.stringify(data));
+    return data;
+  },
+
+  async demoLogin(): Promise<TokenResponse> {
+    const data = await request<TokenResponse>('/auth/demo-login', {
+      method: 'POST',
+    });
+    setAuthToken(data.access_token);
+    localStorage.setItem('stitchly_user', JSON.stringify(data));
     return data;
   },
 
@@ -51,8 +68,19 @@ export const authService = {
     return request<User>('/auth/me');
   },
 
+  getCurrentUser(): TokenResponse | null {
+    const stored = localStorage.getItem('stitchly_user');
+    if (!stored) return null;
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return null;
+    }
+  },
+
   logout(): void {
     removeAuthToken();
+    localStorage.removeItem('stitchly_user');
     window.location.href = '/login';
   }
 };

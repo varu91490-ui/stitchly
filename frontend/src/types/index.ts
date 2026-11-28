@@ -2,7 +2,11 @@ export interface User {
   id: number;
   name: string;
   username: string;
-  created_at: string;
+  shop_name?: string | null;
+  phone?: string | null;
+  preferred_language?: string | null;
+  is_demo?: boolean;
+  created_at?: string;
 }
 
 export interface Customer {
@@ -10,6 +14,7 @@ export interface Customer {
   user_id: number;
   name: string;
   phone?: string | null;
+  address?: string | null;
   notes?: string | null;
   created_at: string;
   updated_at: string;
@@ -26,6 +31,9 @@ export interface OrderItem {
   quantity: number;
   unit_price: number;
   line_total: number;
+  design_ref?: string | null;
+  fabric_ref?: string | null;
+  notes?: string | null;
 }
 
 export interface Order {
@@ -35,15 +43,30 @@ export interface Order {
   customer_name?: string;
   order_date: string;
   expected_delivery_date?: string | null;
-  status: 'NEW' | 'IN_PROGRESS' | 'READY' | 'DELIVERED' | 'CANCELLED';
+  status: 'NEW' | 'ORDER_RECEIVED' | 'MEASURED' | 'CUTTING' | 'STITCHING' | 'FINISHING' | 'IN_PROGRESS' | 'READY' | 'DELIVERED' | 'CANCELLED' | string;
   pricing_mode: 'GARMENT_WISE' | 'COMBINED';
   total_amount: number;
   paid_amount: number;
   remaining_balance: number;
+  design_ref?: string | null;
+  fabric_ref?: string | null;
   notes?: string | null;
   created_at: string;
   updated_at: string;
   items: OrderItem[];
+}
+
+export interface Measurement {
+  id: number;
+  user_id: number;
+  customer_id: number;
+  garment_type: string;
+  title?: string | null;
+  measurements_data: string; // JSON string or text
+  unit: string;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Payment {
@@ -98,13 +121,12 @@ export interface DailyReport {
 export interface MonthlyReport {
   year: number;
   month: number;
-  total_order_value: number;
-  total_payments_collected: number;
-  total_outstanding_balance: number;
+  total_orders: number;
+  total_revenue: number;
+  total_collected: number;
   total_expenses: number;
-  net_cash_movement: number;
-  total_customers_served: number;
-  completed_orders_count: number;
+  net_profit: number;
+  outstanding_balance: number;
 }
 
 export interface MatchedCustomer {
@@ -132,6 +154,7 @@ export interface VoiceParseResponse {
   total_amount?: number | null;
   advance_amount?: number | null;
   delivery_date?: string | null;
+  expected_delivery_date?: string | null;
   missing_fields: string[];
   draft_id?: number | null;
   kannada_summary: string;
@@ -142,4 +165,15 @@ export interface VoiceQueryResponse {
   intent: string;
   kannada_response: string;
   data?: any;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user_id: number;
+  name: string;
+  username: string;
+  shop_name?: string | null;
+  preferred_language?: string | null;
+  is_demo?: boolean;
 }

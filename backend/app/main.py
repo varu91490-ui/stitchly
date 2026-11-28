@@ -13,6 +13,7 @@ from app.api.v1.expenses import router as expenses_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.voice import router as voice_router
 from app.api.v1.drafts import router as drafts_router
+from app.api.v1.measurements import router as measurements_router
 
 # Auto-create tables on startup (MySQL 8.0)
 try:
@@ -23,8 +24,8 @@ except Exception as e:
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description="ಕನ್ನಡ ಧ್ವನಿ ಆಧಾರಿತ ಟೈಲರಿಂಗ್ ಖಾತೆ ನಿರ್ವಹಣಾ ವ್ಯವಸ್ಥೆ (Tailoring Account Book with Kannada Voice Assistant)",
-    version="1.0.0",
+    description="Smart Multilingual Tailoring & Boutique Management Platform",
+    version="2.0.0",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs",
     redoc_url="/redoc"
@@ -39,7 +40,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Exception handler for cleaner Kannada messages
+# Exception handler for cleaner multilingual messages
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     import traceback
@@ -58,12 +59,13 @@ app.include_router(expenses_router, prefix=f"{settings.API_V1_STR}/expenses", ta
 app.include_router(reports_router, prefix=f"{settings.API_V1_STR}/reports", tags=["ವರದಿಗಳು (Reports)"])
 app.include_router(voice_router, prefix=f"{settings.API_V1_STR}/voice", tags=["ಧ್ವನಿ ಸಹಾಯಕ (Voice Assistant)"])
 app.include_router(drafts_router, prefix=f"{settings.API_V1_STR}/drafts", tags=["ಕರಡುಗಳು (Drafts)"])
+app.include_router(measurements_router, prefix=f"{settings.API_V1_STR}/measurements", tags=["ಅಳತೆಗಳು (Measurements)"])
 
 @app.get("/")
 def root():
     return {
         "app": settings.PROJECT_NAME,
-        "language": "Kannada (kn-IN)",
+        "languages": ["Kannada (kn-IN)", "English (en-IN)", "Hindi (hi-IN)"],
         "status": "online",
         "documentation": "/docs"
     }

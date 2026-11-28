@@ -6,12 +6,18 @@ interface IWindow extends Window {
   SpeechRecognition?: any;
 }
 
-export function useKannadaVoice() {
+export function useKannadaVoice(langCode: 'kn' | 'en' | 'hi' = 'kn') {
   const [isListening, setIsListening] = useState<boolean>(false);
   const [transcript, setTranscript] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [isSupported, setIsSupported] = useState<boolean>(true);
   const recognitionRef = useRef<any>(null);
+
+  const getBcp47 = (code: 'kn' | 'en' | 'hi') => {
+    if (code === 'hi') return 'hi-IN';
+    if (code === 'en') return 'en-IN';
+    return 'kn-IN';
+  };
 
   useEffect(() => {
     const win = window as unknown as IWindow;
@@ -27,7 +33,7 @@ export function useKannadaVoice() {
       const recognition = new SpeechRecognitionClass();
       recognition.continuous = false;
       recognition.interimResults = true;
-      recognition.lang = 'kn-IN'; // Kannada (India)
+      recognition.lang = getBcp47(langCode);
 
       recognition.onstart = () => {
         setIsListening(true);
@@ -70,24 +76,26 @@ export function useKannadaVoice() {
         } catch {}
       }
     };
-  }, []);
+  }, [langCode]);
 
   const startListening = useCallback(() => {
     if (!recognitionRef.current) return;
     setError(null);
     setTranscript('');
     try {
+      recognitionRef.current.lang = getBcp47(langCode);
       recognitionRef.current.start();
     } catch (err) {
-      // If already started, restart
-      recognitionRef.current.stop();
-      setTimeout(() => {
-        try {
-          recognitionRef.current.start();
-        } catch {}
-      }, 200);
+      try {
+        recognitionRef.current.stop();
+        setTimeout(() => {
+          try {
+            recognitionRef.current.start();
+          } catch {}
+        }, 200);
+      } catch {}
     }
-  }, []);
+  }, [langCode]);
 
   const stopListening = useCallback(() => {
     if (!recognitionRef.current) return;
@@ -97,17 +105,16 @@ export function useKannadaVoice() {
     setIsListening(false);
   }, []);
 
-  // Text-To-Speech function in Kannada
   const speakText = useCallback((text: string) => {
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'kn-IN';
+      utterance.lang = getBcp47(langCode);
       utterance.rate = 0.95;
       window.speechSynthesis.speak(utterance);
     } catch {}
-  }, []);
+  }, [langCode]);
 
   return {
     isListening,

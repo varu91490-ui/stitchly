@@ -6,6 +6,7 @@ from app.models.payment import Payment
 from app.models.expense import Expense
 from app.models.draft import TransactionDraft
 from app.models.audit import AuditLog
+from app.models.measurement import Measurement
 
 __all__ = [
     "Base",
@@ -16,5 +17,6 @@ __all__ = [
     "Payment",
     "Expense",
     "TransactionDraft",
-    "AuditLog"
+    "AuditLog",
+    "Measurement"
 ]

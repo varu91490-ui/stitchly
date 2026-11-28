@@ -52,7 +52,8 @@ class CustomerService:
             q = q.filter(
                 or_(
                     Customer.name.ilike(f"%{clean_q}%"),
-                    Customer.phone.ilike(f"%{clean_q}%")
+                    Customer.phone.ilike(f"%{clean_q}%"),
+                    Customer.address.ilike(f"%{clean_q}%")
                 )
             )
         return q.order_by(Customer.created_at.desc()).offset(skip).limit(limit).all()
@@ -72,6 +73,7 @@ class CustomerService:
             user_id=user_id,
             name=customer_in.name.strip(),
             phone=customer_in.phone.strip() if customer_in.phone else None,
+            address=customer_in.address.strip() if customer_in.address else None,
             notes=customer_in.notes
         )
         db.add(customer)
@@ -84,7 +86,7 @@ class CustomerService:
             entity_type="customer",
             entity_id=customer.id,
             action="CREATE",
-            new_data=json.dumps({"name": customer.name, "phone": customer.phone})
+            new_data=json.dumps({"name": customer.name, "phone": customer.phone, "address": customer.address})
         )
         db.add(audit)
         db.commit()
@@ -93,12 +95,14 @@ class CustomerService:
 
     @staticmethod
     def update_customer(db: Session, customer: Customer, customer_in: CustomerUpdate) -> Customer:
-        prev_data = {"name": customer.name, "phone": customer.phone, "notes": customer.notes}
+        prev_data = {"name": customer.name, "phone": customer.phone, "address": customer.address, "notes": customer.notes}
         
         if customer_in.name is not None:
             customer.name = customer_in.name.strip()
         if customer_in.phone is not None:
             customer.phone = customer_in.phone.strip() if customer_in.phone else None
+        if customer_in.address is not None:
+            customer.address = customer_in.address.strip() if customer_in.address else None
         if customer_in.notes is not None:
             customer.notes = customer_in.notes
 
@@ -112,7 +116,7 @@ class CustomerService:
             entity_id=customer.id,
             action="UPDATE",
             previous_data=json.dumps(prev_data),
-            new_data=json.dumps({"name": customer.name, "phone": customer.phone, "notes": customer.notes})
+            new_data=json.dumps({"name": customer.name, "phone": customer.phone, "address": customer.address, "notes": customer.notes})
         )
         db.add(audit)
         db.commit()

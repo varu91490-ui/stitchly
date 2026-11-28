@@ -9,7 +9,9 @@ export interface CreateOrderPayload {
   expected_delivery_date?: string | null;
   advance_amount?: number;
   payment_method?: string;
-  notes?: string;
+  design_ref?: string | null;
+  fabric_ref?: string | null;
+  notes?: string | null;
 }
 
 export const orderService = {
@@ -32,7 +34,14 @@ export const orderService = {
     });
   },
 
-  async update(id: number, data: { status?: string; expected_delivery_date?: string; total_amount?: number; notes?: string }): Promise<Order> {
+  async update(id: number, data: {
+    status?: string;
+    expected_delivery_date?: string;
+    total_amount?: number;
+    design_ref?: string;
+    fabric_ref?: string;
+    notes?: string;
+  }): Promise<Order> {
     return request<Order>(`/orders/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),

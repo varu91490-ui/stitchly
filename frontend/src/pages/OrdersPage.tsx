@@ -2,21 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { orderService } from '../services/orders';
 import { Order } from '../types';
-import { ORDER_STATUS_MAP } from '../constants/kannada';
-import { ShoppingBag, Plus, Calendar, ChevronRight } from 'lucide-react';
-
-const STATUS_FILTERS = [
-  { key: '', label: 'ಎಲ್ಲಾ (All)' },
-  { key: 'NEW', label: 'ಹೊಸದು' },
-  { key: 'IN_PROGRESS', label: 'ಹೊಲಿಗೆ' },
-  { key: 'READY', label: 'ಸಿದ್ಧ' },
-  { key: 'DELIVERED', label: 'ವಿತರಿಸಲಾಗಿದೆ' },
-];
+import { useTranslation } from '../i18n/LanguageContext';
+import { ShoppingBag, Plus, Calendar, ChevronRight, CheckCircle2 } from 'lucide-react';
 
 export const OrdersPage: React.FC = () => {
+  const { t, language } = useTranslation();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+
+  const statusFilters = [
+    { key: '', label: language === 'kn' ? 'ಎಲ್ಲಾ (All)' : language === 'hi' ? 'सभी (All)' : 'All' },
+    { key: 'NEW', label: t.statusNew },
+    { key: 'IN_PROGRESS', label: t.statusStitching },
+    { key: 'READY', label: t.statusReady },
+    { key: 'DELIVERED', label: t.statusDelivered },
+  ];
 
   const fetchOrders = async (status: string) => {
     try {
@@ -47,38 +48,57 @@ export const OrdersPage: React.FC = () => {
     }
   };
 
+  const getStatusBadge = (status: string) => {
+    const s = status.toUpperCase();
+    if (s === 'READY') {
+      return { label: t.statusReady, bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+    }
+    if (s === 'DELIVERED') {
+      return { label: t.statusDelivered, bg: 'bg-purple-100 text-purple-800 border-purple-300' };
+    }
+    if (s === 'CUTTING' || s === 'STITCHING' || s === 'FINISHING' || s === 'IN_PROGRESS') {
+      return { label: t.statusStitching, bg: 'bg-amber-100 text-amber-900 border-amber-300' };
+    }
+    if (s === 'MEASURED') {
+      return { label: t.statusMeasured, bg: 'bg-blue-100 text-blue-800 border-blue-300' };
+    }
+    return { label: t.statusNew, bg: 'bg-slate-100 text-slate-800 border-slate-300' };
+  };
+
   return (
     <div className="space-y-4 animate-fadeIn">
       
       {/* Page Title & Add Button */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center space-x-2">
-            <ShoppingBag className="w-6 h-6 text-violet-700" />
-            <span>ಆರ್ಡರ್‌ಗಳ ಪಟ್ಟಿ</span>
+          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
+            <ShoppingBag className="w-6 h-6 text-[#7653C9]" />
+            <span>{t.navOrders}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-semibold">ಒಟ್ಟು {orders.length} ಆರ್ಡರ್‌ಗಳು</p>
+          <p className="text-xs text-slate-500 font-semibold">
+            {orders.length} {language === 'kn' ? 'ಆರ್ಡರ್‌ಗಳು' : language === 'hi' ? 'ऑर्डर' : 'orders'}
+          </p>
         </div>
 
         <Link
           to="/orders/new"
-          className="px-4 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-2xl font-black text-xs sm:text-sm shadow-glow-violet flex items-center space-x-1.5 transition-all active:scale-95"
+          className="px-4 py-2.5 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-2xl font-black text-xs sm:text-sm shadow-royal flex items-center space-x-1.5 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
-          <span>ಹೊಸ ಆರ್ಡರ್</span>
+          <span>{t.navNewOrder}</span>
         </Link>
       </div>
 
       {/* Status Filter Pills */}
       <div className="flex space-x-2 overflow-x-auto pb-1 scrollbar-none">
-        {STATUS_FILTERS.map((f) => (
+        {statusFilters.map((f) => (
           <button
             key={f.key}
             onClick={() => setSelectedStatus(f.key)}
             className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all shadow-sm ${
               selectedStatus === f.key
-                ? 'bg-gradient-to-r from-violet-700 to-indigo-700 text-white shadow-glow-violet'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#7653C9] text-white shadow-royal'
+                : 'bg-white text-slate-600 border border-[#DDD0FF] hover:bg-[#F7F4FF]'
             }`}
           >
             {f.label}
@@ -88,77 +108,84 @@ export const OrdersPage: React.FC = () => {
 
       {/* Orders List */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 font-bold">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
+        <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-sm space-y-3">
-          <p className="text-slate-500 font-bold">ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ</p>
+        <div className="royal-card p-8 text-center shadow-royal space-y-3">
+          <p className="text-slate-500 font-bold">
+            {language === 'kn' ? 'ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ' : language === 'hi' ? 'कोई ऑर्डर नहीं मिला' : 'No orders found'}
+          </p>
           <Link
             to="/orders/new"
-            className="inline-block px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-2xl text-xs font-black shadow-glow-violet"
+            className="inline-block px-5 py-2.5 bg-[#7653C9] text-white rounded-2xl text-xs font-black shadow-royal"
           >
-            ಹೊಸ ಆರ್ಡರ್ ರಚಿಸಿ
+            {t.createNewOrder}
           </Link>
         </div>
       ) : (
         <div className="space-y-3">
-          {orders.map((o) => {
-            const statusMeta = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.NEW;
+          {orders.map((order) => {
+            const badge = getStatusBadge(order.status);
             return (
               <div
-                key={o.id}
-                className="bg-white rounded-3xl p-4.5 border border-slate-200/80 hover:border-violet-300 shadow-sm transition-all flex flex-col space-y-3"
+                key={order.id}
+                className="royal-card p-4 hover:border-[#7653C9]/40 shadow-royal transition-all"
               >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <Link
-                      to={`/customers/${o.customer_id}`}
-                      className="text-base font-black text-slate-900 hover:text-violet-700 transition-colors"
-                    >
-                      {o.customer_name || 'ಗ್ರಾಹಕರು'}
-                    </Link>
-                    <p className="text-xs text-slate-600 font-semibold mt-0.5">
-                      {o.items.map((it) => `${it.garment_name} (${it.quantity})`).join(', ') || 'ಬಟ್ಟೆಗಳು'}
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                  <Link to={`/orders/${order.id}`} className="min-w-0 flex-1 block">
+                    <div className="flex items-center space-x-2">
+                      <span className="font-extrabold text-sm text-[#7653C9]">#{order.id}</span>
+                      <h3 className="font-black text-base text-[#29213D] truncate">{order.customer_name || t.customerName}</h3>
+                      <span className={`text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border ${badge.bg}`}>
+                        {badge.label}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-slate-500 font-semibold mt-1">
+                      {order.items.map((it) => `${it.garment_name} (${it.quantity})`).join(', ') || t.garments}
                     </p>
-                  </div>
 
-                  {/* Status Dropdown */}
-                  <select
-                    value={o.status}
-                    onChange={(e) => handleQuickStatusChange(o.id, e.target.value)}
-                    className={`text-xs font-black px-3 py-1 rounded-full border cursor-pointer focus:outline-none ${statusMeta.color} ${statusMeta.bg}`}
-                  >
-                    <option value="NEW">ಹೊಸ ಆರ್ಡರ್</option>
-                    <option value="IN_PROGRESS">ಹೊಲಿಗೆ ನಡೆಯುತ್ತಿದೆ</option>
-                    <option value="READY">ಸಿದ್ಧವಾಗಿದೆ</option>
-                    <option value="DELIVERED">ವಿತರಿಸಲಾಗಿದೆ</option>
-                    <option value="CANCELLED">ರದ್ದುಪಡಿಸಲಾಗಿದೆ</option>
-                  </select>
-                </div>
-
-                <div className="pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
-                  <div>
-                    <span className="text-slate-500">ಒಟ್ಟು: <strong className="text-slate-800 font-black">₹{o.total_amount}</strong></span>
-                    <span className="mx-1.5">•</span>
-                    <span className="text-emerald-700 font-bold">ಪಾವತಿ: ₹{o.paid_amount}</span>
-                    <span className="mx-1.5">•</span>
-                    <span className="text-rose-600 font-black">ಬಾಕಿ: ₹{o.remaining_balance}</span>
-                  </div>
-
-                  <Link
-                    to={`/orders/${o.id}`}
-                    className="flex items-center text-violet-700 hover:underline font-black"
-                  >
-                    <span>ವಿವರ</span>
-                    <ChevronRight className="w-4 h-4 ml-0.5" />
+                    <div className="flex items-center space-x-4 text-xs text-slate-500 mt-2">
+                      <span>{t.date}: {new Date(order.order_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}</span>
+                      {order.expected_delivery_date && (
+                        <span className="flex items-center space-x-1 text-[#7653C9] font-bold">
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>{t.deliveryDate}: {new Date(order.expected_delivery_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}</span>
+                        </span>
+                      )}
+                    </div>
                   </Link>
-                </div>
 
-                {o.expected_delivery_date && (
-                  <div className="text-[11px] text-slate-500 flex items-center space-x-1 font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span>ವಿತರಣಾ ದಿನಾಂಕ: {new Date(o.expected_delivery_date).toLocaleDateString('kn-IN')}</span>
+                  <div className="flex sm:flex-col justify-between sm:items-end border-t sm:border-t-0 pt-2 sm:pt-0 border-[#DDD0FF]/40">
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs text-slate-500 font-bold">{t.totalAmount}: ₹{order.total_amount}</p>
+                      <p className={`text-sm font-black ${order.remaining_balance > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+                        {t.balanceDue}: ₹{order.remaining_balance}
+                      </p>
+                    </div>
+
+                    {order.status !== 'DELIVERED' && (
+                      <div className="flex space-x-1.5 mt-2">
+                        {order.status !== 'READY' ? (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickStatusChange(order.id, 'READY')}
+                            className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[11px] font-bold shadow-sm transition-all"
+                          >
+                            ✓ {t.statusReady}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickStatusChange(order.id, 'DELIVERED')}
+                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold shadow-sm transition-all"
+                          >
+                            ✓ {t.statusDelivered}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

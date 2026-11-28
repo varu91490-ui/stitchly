@@ -3,17 +3,18 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+  font-family: 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-color: #f8fafc;
+  background-color: #F7F4FF;
   background-image: 
-    radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.04) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.04) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(167, 139, 250, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(118, 83, 201, 0.08) 0px, transparent 50%);
   background-attachment: fixed;
-  color: #0f172a;
+  color: #29213D;
+  overflow-x: hidden;
 }
 
 /* Touch target helper */
@@ -26,15 +27,15 @@ body {
 @keyframes mic-pulse {
   0% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    box-shadow: 0 0 0 0 rgba(118, 83, 201, 0.7);
   }
   70% {
     transform: scale(1.06);
-    box-shadow: 0 0 0 24px rgba(239, 68, 68, 0);
+    box-shadow: 0 0 0 24px rgba(118, 83, 201, 0);
   }
   100% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    box-shadow: 0 0 0 0 rgba(118, 83, 201, 0);
   }
 }
 
@@ -42,9 +43,17 @@ body {
   animation: mic-pulse 1.8s infinite;
 }
 
-/* Shimmer animation for card accents */
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
+/* Card glass / subtle backdrop */
+.royal-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(221, 208, 255, 0.6);
+  border-radius: 1rem;
+}
+
+/* Prevent overflow and text break */
+.break-words-safe {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
 }

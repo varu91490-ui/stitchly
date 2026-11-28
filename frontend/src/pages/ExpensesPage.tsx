@@ -1,17 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { expenseService } from '../services/expenses';
 import { Expense } from '../types';
-import { EXPENSE_CATEGORIES } from '../constants/kannada';
+import { useTranslation } from '../i18n/LanguageContext';
 import { Receipt, Plus, IndianRupee, Tag, Check, Calendar } from 'lucide-react';
 
 export const ExpensesPage: React.FC = () => {
+  const { t, language } = useTranslation();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [categorySummary, setCategorySummary] = useState<any[]>([]);
   const [totalExpenseMonth, setTotalExpenseMonth] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const expenseCategories = [
+    language === 'kn' ? 'ದಾರ ಮತ್ತು ಸಾಮಗ್ರಿಗಳು' : language === 'hi' ? 'धागा व सिलाई सामग्री' : 'Threads, Zips & Notions',
+    language === 'kn' ? 'ವಿದ್ಯುತ್ ಬಿಲ್' : language === 'hi' ? 'बिजली बिल' : 'Electricity Bill',
+    language === 'kn' ? 'ಅಂಗಡಿ ಬಾಡಿಗೆ' : language === 'hi' ? 'दुकान का किराया' : 'Shop Rent',
+    language === 'kn' ? 'ಯಂತ್ರ ರಿಪೇರಿ & ಆಯಿಲಿಂಗ್' : language === 'hi' ? 'मशीन मरम्मत व ऑयल' : 'Machine Maintenance',
+    language === 'kn' ? 'ಇತರೆ ಖರ್ಚುಗಳು' : language === 'hi' ? 'अन्य खर्च' : 'Miscellaneous Studio Expenses',
+  ];
+
   // New Expense Form State
-  const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(expenseCategories[0]);
   const [amount, setAmount] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -42,7 +51,7 @@ export const ExpensesPage: React.FC = () => {
     e.preventDefault();
     const amt = parseFloat(amount);
     if (!amt || amt <= 0) {
-      setError('ಸರಿಯಾದ ಖರ್ಚಿನ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ');
+      setError(language === 'kn' ? 'ಸರಿಯಾದ ಖರ್ಚಿನ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ' : 'Please enter a valid expense amount');
       return;
     }
     setSubmitting(true);
@@ -65,30 +74,31 @@ export const ExpensesPage: React.FC = () => {
       
       {/* Title */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center space-x-2">
-          <Receipt className="w-6 h-6 text-violet-700" />
-          <span>ಅಂಗಡಿ ಖರ್ಚುಗಳ ನಿರ್ವಹಣೆ</span>
+        <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
+          <Receipt className="w-6 h-6 text-[#7653C9]" />
+          <span>{t.expensesTitle}</span>
         </h2>
-        <p className="text-xs text-slate-500 font-medium mt-0.5">ವಿದ್ಯುತ್, ಬಾಡಿಗೆ, ದಾರ, ಯಂತ್ರ ರಿಪೇರಿ ಮತ್ತು ಇತರೆ ಅಂಗಡಿ ವೆಚ್ಚಗಳು</p>
+        <p className="text-xs text-slate-500 font-semibold">{t.appTagline}</p>
       </div>
 
       {/* Monthly Expense Card */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-violet-950 via-purple-900 to-indigo-950 text-white rounded-3xl p-6 shadow-xl border border-violet-800/40 flex justify-between items-center">
-        <div className="absolute -right-6 -bottom-6 w-32 h-32 bg-violet-600/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#29213D] via-[#3B2C5C] to-[#7653C9] text-white rounded-3xl p-6 shadow-royal-lg border border-[#DDD0FF]/30 flex justify-between items-center">
         <div className="relative z-10">
-          <span className="text-[11px] font-black text-amber-300 uppercase tracking-wider">ಈ ತಿಂಗಳ ಒಟ್ಟು ಖರ್ಚು</span>
+          <span className="text-[11px] font-black text-amber-300 uppercase tracking-wider">
+            {language === 'kn' ? 'ಈ ತಿಂಗಳ ಒಟ್ಟು ಖರ್ಚು' : language === 'hi' ? 'इस महीने का कुल खर्च' : "This Month's Total Expenses"}
+          </span>
           <p className="text-3xl sm:text-4xl font-black text-white mt-1">₹{totalExpenseMonth.toLocaleString('en-IN')}</p>
         </div>
-        <div className="relative z-10 p-3.5 bg-white/10 rounded-2xl border border-white/15 backdrop-blur-sm">
-          <Receipt className="w-8 h-8 text-amber-400" />
+        <div className="relative z-10 p-3.5 bg-white/10 rounded-2xl border border-white/20 backdrop-blur-sm">
+          <Receipt className="w-8 h-8 text-amber-300" />
         </div>
       </div>
 
       {/* Add Expense Form Card */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-        <h3 className="font-black text-base text-slate-900 flex items-center space-x-1.5">
-          <Plus className="w-5 h-5 text-violet-700" />
-          <span>ಹೊಸ ಖರ್ಚು ದಾಖಲಿಸಿ</span>
+      <div className="royal-card p-5 shadow-royal space-y-4">
+        <h3 className="font-black text-base text-[#29213D] flex items-center space-x-1.5">
+          <Plus className="w-5 h-5 text-[#7653C9]" />
+          <span>{t.addExpense}</span>
         </h3>
 
         {error && (
@@ -97,83 +107,83 @@ export const ExpensesPage: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handleAddExpense} className="space-y-4">
+        <form onSubmit={handleAddExpense} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">ಖರ್ಚಿನ ವಿಭಾಗ (Category)</label>
-            <div className="flex flex-wrap gap-1.5">
-              {EXPENSE_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  className={`px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all ${
-                    category === cat
-                      ? 'bg-violet-700 text-white border-violet-800 shadow-glow-violet'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  {cat}
-                </button>
+            <label className="block text-xs font-bold text-[#29213D] mb-1">
+              {t.expenseCategory}
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+            >
+              {expenseCategories.map((c, idx) => (
+                <option key={idx} value={c}>{c}</option>
               ))}
-            </div>
+            </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">ಖರ್ಚಾದ ಮೊತ್ತ (₹)</label>
+            <label className="block text-xs font-bold text-[#29213D] mb-1">
+              {t.expenseAmount} *
+            </label>
             <input
               type="number"
-              step="any"
               required
+              step="1"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="ಉದಾ: 250"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-2xl text-xl font-black text-rose-600 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              placeholder="150"
+              className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-base font-bold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">ವಿವರಣೆ (ಐಚ್ಛಿಕ)</label>
+            <label className="block text-xs font-bold text-[#29213D] mb-1">
+              {t.expenseDescription}
+            </label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="ಉದಾ: 5 ಬಿಳಿ ದಾರದ ರೀಲ್ಸ್, ಆಯಿಲ್ ಬಾಟಲ್..."
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              placeholder="e.g. Golden lace rolls, machine needle pack"
+              className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-medium text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-2xl font-black text-sm shadow-glow-violet flex items-center justify-center space-x-1.5 active:scale-95 transition-all"
+            className="w-full py-3 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-2xl font-black text-xs sm:text-sm shadow-royal flex items-center justify-center space-x-1.5 transition-all active:scale-98"
           >
-            <Check className="w-5 h-5" />
-            <span>ಖರ್ಚು ಉಳಿಸಿ (Record Expense)</span>
+            <Check className="w-4 h-4 text-amber-300" />
+            <span>{submitting ? t.loading : t.save}</span>
           </button>
         </form>
       </div>
 
-      {/* Recent Expenses List */}
+      {/* Expenses History List */}
       <div className="space-y-3">
-        <h3 className="font-black text-lg text-slate-900">ಇತ್ತೀಚಿನ ಖರ್ಚುಗಳ ಪಟ್ಟಿ ({expenses.length})</h3>
-        
-        {loading ? (
-          <div className="py-6 text-center text-slate-400 font-bold">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
-        ) : expenses.length === 0 ? (
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 text-center text-sm text-slate-400 font-medium">
-            ಯಾವುದೇ ಖರ್ಚು ದಾಖಲಾಗಿಲ್ಲ
+        <h3 className="font-black text-base text-[#29213D]">
+          {language === 'kn' ? 'ಖರ್ಚುಗಳ ಇತಿಹಾಸ' : language === 'hi' ? 'खर्चों का विवरण' : 'Expense Log'} ({expenses.length})
+        </h3>
+
+        {expenses.length === 0 ? (
+          <div className="royal-card p-6 text-center text-sm text-slate-400 font-medium">
+            {language === 'kn' ? 'ಯಾವುದೇ ಖರ್ಚು ದಾಖಲಾಗಿಲ್ಲ' : 'No expenses recorded yet'}
           </div>
         ) : (
           <div className="space-y-2">
             {expenses.map((exp) => (
               <div
                 key={exp.id}
-                className="bg-white p-4 rounded-3xl border border-slate-200/80 flex justify-between items-center shadow-sm hover:border-slate-300 transition-all"
+                className="royal-card p-3.5 flex justify-between items-center shadow-sm"
               >
                 <div>
-                  <span className="font-black text-sm text-slate-900">{exp.category}</span>
+                  <p className="font-extrabold text-sm text-[#29213D]">{exp.category}</p>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
-                    {exp.description || 'ವಿವರಣೆ ಇಲ್ಲ'} • {new Date(exp.expense_date).toLocaleDateString('kn-IN')}
+                    {new Date(exp.expense_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}
+                    {exp.description ? ` • ${exp.description}` : ''}
                   </p>
                 </div>
                 <span className="font-black text-base text-rose-600">-₹{exp.amount}</span>

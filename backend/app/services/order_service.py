@@ -58,14 +58,18 @@ class OrderService:
             elif order_in.total_amount:
                 total_amount = order_in.total_amount
 
+        initial_status = "NEW"
+
         order = Order(
             user_id=user_id,
             customer_id=order_in.customer_id,
             order_date=datetime.now(timezone.utc),
             expected_delivery_date=order_in.expected_delivery_date,
-            status="NEW",
+            status=initial_status,
             pricing_mode=order_in.pricing_mode,
             total_amount=total_amount,
+            design_ref=order_in.design_ref,
+            fabric_ref=order_in.fabric_ref,
             notes=order_in.notes
         )
         db.add(order)
@@ -82,7 +86,10 @@ class OrderService:
                     garment_name=item_in.garment_name.strip(),
                     quantity=item_in.quantity,
                     unit_price=item_in.unit_price,
-                    line_total=line_tot
+                    line_total=line_tot,
+                    design_ref=item_in.design_ref,
+                    fabric_ref=item_in.fabric_ref,
+                    notes=item_in.notes
                 )
                 db.add(order_item)
 
@@ -132,6 +139,10 @@ class OrderService:
             order.expected_delivery_date = order_in.expected_delivery_date
         if order_in.total_amount is not None:
             order.total_amount = order_in.total_amount
+        if order_in.design_ref is not None:
+            order.design_ref = order_in.design_ref
+        if order_in.fabric_ref is not None:
+            order.fabric_ref = order_in.fabric_ref
         if order_in.notes is not None:
             order.notes = order_in.notes
 

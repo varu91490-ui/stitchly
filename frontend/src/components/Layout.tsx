@@ -21,14 +21,14 @@ export const Layout: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F7F4FF] flex flex-col font-sans text-[#29213D] selection:bg-[#DDD0FF] selection:text-[#29213D]">
       <Navbar
         onOpenVoice={() => setIsVoiceOpen(true)}
         isOffline={isOffline}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl w-full mx-auto p-4 pb-28">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 pb-28 md:pb-12">
         <Outlet />
       </main>
 
