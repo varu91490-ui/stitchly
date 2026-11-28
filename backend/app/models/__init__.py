@@ -7,6 +7,10 @@ from app.models.expense import Expense
 from app.models.draft import TransactionDraft
 from app.models.audit import AuditLog
 from app.models.measurement import Measurement
+from app.models.design_gallery import DesignGalleryItem
+from app.models.fabric import FabricItem
+from app.models.appointment import Appointment
+from app.models.inventory import InventoryItem
 
 __all__ = [
     "Base",
@@ -18,5 +22,9 @@ __all__ = [
     "Expense",
     "TransactionDraft",
     "AuditLog",
-    "Measurement"
+    "Measurement",
+    "DesignGalleryItem",
+    "FabricItem",
+    "Appointment",
+    "InventoryItem",
 ]

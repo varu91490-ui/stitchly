@@ -42,6 +42,7 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
         name=user.name,
         username=user.username,
         shop_name=user.shop_name,
+        phone=user.phone,
         preferred_language=user.preferred_language,
         is_demo=user.is_demo
     )
@@ -65,6 +66,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         name=user.name,
         username=user.username,
         shop_name=user.shop_name,
+        phone=user.phone,
         preferred_language=user.preferred_language,
         is_demo=user.is_demo
     )
@@ -103,6 +105,7 @@ def demo_login(db: Session = Depends(get_db)):
         name=demo_user.name,
         username=demo_user.username,
         shop_name=demo_user.shop_name,
+        phone=demo_user.phone,
         preferred_language=demo_user.preferred_language,
         is_demo=True
     )

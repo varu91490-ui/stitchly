@@ -12,6 +12,12 @@ import { OrderDetailPage } from './pages/OrderDetailPage';
 import { DeliveriesPage } from './pages/DeliveriesPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { GalleryPage } from './pages/GalleryPage';
+import { FabricPage } from './pages/FabricPage';
+import { InsightsPage } from './pages/InsightsPage';
+import { AppointmentsPage } from './pages/AppointmentsPage';
+import { InventoryPage } from './pages/InventoryPage';
+import { PublicCataloguePage } from './pages/PublicCataloguePage';
 
 export const App: React.FC = () => {
   return (
@@ -29,6 +35,12 @@ export const App: React.FC = () => {
             <Route path="deliveries" element={<DeliveriesPage />} />
             <Route path="expenses" element={<ExpensesPage />} />
             <Route path="reports" element={<ReportsPage />} />
+            <Route path="gallery" element={<GalleryPage />} />
+            <Route path="fabrics" element={<FabricPage />} />
+            <Route path="insights" element={<InsightsPage />} />
+            <Route path="appointments" element={<AppointmentsPage />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="catalog" element={<PublicCataloguePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

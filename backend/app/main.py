@@ -14,6 +14,11 @@ from app.api.v1.reports import router as reports_router
 from app.api.v1.voice import router as voice_router
 from app.api.v1.drafts import router as drafts_router
 from app.api.v1.measurements import router as measurements_router
+from app.api.v1.gallery import router as gallery_router
+from app.api.v1.fabrics import router as fabrics_router
+from app.api.v1.appointments import router as appointments_router
+from app.api.v1.inventory import router as inventory_router
+from app.api.v1.insights import router as insights_router
 
 # Auto-create tables on startup (MySQL 8.0)
 try:
@@ -60,6 +65,11 @@ app.include_router(reports_router, prefix=f"{settings.API_V1_STR}/reports", tags
 app.include_router(voice_router, prefix=f"{settings.API_V1_STR}/voice", tags=["ಧ್ವನಿ ಸಹಾಯಕ (Voice Assistant)"])
 app.include_router(drafts_router, prefix=f"{settings.API_V1_STR}/drafts", tags=["ಕರಡುಗಳು (Drafts)"])
 app.include_router(measurements_router, prefix=f"{settings.API_V1_STR}/measurements", tags=["ಅಳತೆಗಳು (Measurements)"])
+app.include_router(gallery_router, prefix=f"{settings.API_V1_STR}/gallery", tags=["ವಿನ್ಯಾಸ ಗ್ಯಾಲರಿ (Design Gallery)"])
+app.include_router(fabrics_router, prefix=f"{settings.API_V1_STR}/fabrics", tags=["ಫ್ಯಾಬ್ರಿಕ್ ಕ್ಯಾಟಲಾಗ್ (Fabrics)"])
+app.include_router(appointments_router, prefix=f"{settings.API_V1_STR}/appointments", tags=["ನೇಮಕಾತಿಗಳು (Appointments)"])
+app.include_router(inventory_router, prefix=f"{settings.API_V1_STR}/inventory", tags=["ದಾಸ್ತಾನು (Inventory)"])
+app.include_router(insights_router, prefix=f"{settings.API_V1_STR}/insights", tags=["ವ್ಯವಹಾರ ಒಳನೋಟಗಳು (Smart Insights)"])
 
 @app.get("/")
 def root():

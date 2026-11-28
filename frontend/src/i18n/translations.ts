@@ -15,6 +15,12 @@ export interface Translations {
   navExpenses: string;
   navReports: string;
   navVoiceAssistant: string;
+  navGallery: string;
+  navFabrics: string;
+  navAppointments: string;
+  navInventory: string;
+  navInsights: string;
+  navPublicCatalog: string;
   navLogout: string;
   
   // Auth
@@ -153,6 +159,54 @@ export interface Translations {
   voiceSaveOrderBtn: string;
   voiceTryCommandsTitle: string;
   
+  // Design Gallery
+  galleryTitle: string;
+  designCode: string;
+  difficultyLevel: string;
+  applyToOrder: string;
+  allDesigns: string;
+  blouses: string;
+  necklines: string;
+  sleeves: string;
+  
+  // Fabrics
+  fabricsTitle: string;
+  pricePerMeter: string;
+  inStock: string;
+  outOfStock: string;
+  popularity: string;
+  orderWithFabric: string;
+  
+  // Smart Insights
+  insightsTitle: string;
+  historicalActuals: string;
+  predictiveProjections: string;
+  capacityUtilization: string;
+  nextMonthRevenue: string;
+  clientRetention: string;
+  
+  // Appointments
+  appointmentsTitle: string;
+  bookAppointment: string;
+  scheduledDate: string;
+  appointmentType: string;
+  trialFitting: string;
+  measurementSession: string;
+  deliveryPickup: string;
+  
+  // Inventory
+  inventoryTitle: string;
+  addItem: string;
+  lowStockAlert: string;
+  quantity: string;
+  adjustStock: string;
+  
+  // Public Catalogue
+  publicCatalogueTitle: string;
+  exploreDesigns: string;
+  browseFabrics: string;
+  whatsappInquiry: string;
+  
   // Common
   cancel: string;
   save: string;
@@ -181,6 +235,12 @@ export const translations: Record<Language, Translations> = {
     navExpenses: "ಖರ್ಚುಗಳು",
     navReports: "ವರದಿಗಳು",
     navVoiceAssistant: "ಧ್ವನಿ ಸಹಾಯಕ",
+    navGallery: "ವಿನ್ಯಾಸ ಗ್ಯಾಲರಿ",
+    navFabrics: "ಫ್ಯಾಬ್ರಿಕ್ಸ್",
+    navAppointments: "ಟ್ರಯಲ್ ಭೇಟಿಗಳು",
+    navInventory: "ದಾಸ್ತಾನು",
+    navInsights: "ಸ್ಮಾರ್ಟ್ ಒಳನೋಟಗಳು",
+    navPublicCatalog: "ಗ್ರಾಹಕರ ಶೋಕೇಸ್",
     navLogout: "ಲಾಗ್‌ಔಟ್",
     
     authTitle: "ಸ್ಟಿಚ್ಲೀ ಲಾಗಿನ್",
@@ -309,6 +369,48 @@ export const translations: Record<Language, Translations> = {
     voiceSaveOrderBtn: "ಖಚಿತಪಡಿಸಿ & ಆರ್ಡರ್ ರಚಿಸಿ",
     voiceTryCommandsTitle: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ:",
     
+    galleryTitle: "ಸ್ಟುಡಿಯೋ ವಿನ್ಯಾಸ ಗ್ಯಾಲರಿ",
+    designCode: "ವಿನ್ಯಾಸ ಕೋಡ್",
+    difficultyLevel: "ಹೊಲಿಗೆ ಸಂಕೀರ್ಣತೆ",
+    applyToOrder: "ಈ ವಿನ್ಯಾಸದಲ್ಲಿ ಹೊಲಿಯಿರಿ",
+    allDesigns: "ಎಲ್ಲಾ ಮಾದರಿಗಳು",
+    blouses: "ಬ್ಲೌಸ್ ವಿನ್ಯಾಸಗಳು",
+    necklines: "ಕೊರಳ ಮಾದರಿಗಳು",
+    sleeves: "ತೋಳಿನ ಶೈಲಿಗಳು",
+    
+    fabricsTitle: "ಫ್ಯಾಬ್ರಿಕ್ ಕ್ಯಾಟಲಾಗ್ & ದರಗಳು",
+    pricePerMeter: "ಮೀಟರ್‌ಗೆ ದರ",
+    inStock: "ದಾಸ್ತಾನಿನಲ್ಲಿ ಲಭ್ಯ",
+    outOfStock: "ಖಾಲಿಯಾಗಿದೆ",
+    popularity: "ಜನಪ್ರಿಯತೆ",
+    orderWithFabric: "ಈ ಫ್ಯಾಬ್ರಿಕ್‌ನೊಂದಿಗೆ ಆರ್ಡರ್ ಮಾಡಿ",
+    
+    insightsTitle: "ಸ್ಮಾರ್ಟ್ ವ್ಯವಹಾರ ಒಳನೋಟಗಳು",
+    historicalActuals: "ನೈಜ ದಾಖಲಾದ ಇತಿಹಾಸ (Database Actuals)",
+    predictiveProjections: "ಮುನ್ಸೂಚನೆ & ನಿರೀಕ್ಷಿತ ಆದಾಯ (Predictive Forecasts)",
+    capacityUtilization: "ಸ್ಟುಡಿಯೋ ಕಾರ್ಯ ಸಾಮರ್ಥ್ಯ",
+    nextMonthRevenue: "ಮುಂದಿನ ತಿಂಗಳ ಅಂದಾಜು ಆದಾಯ",
+    clientRetention: "ಗ್ರಾಹಕರ ಮರುಭೇಟಿ ಪ್ರಮಾಣ",
+    
+    appointmentsTitle: "ಟ್ರಯಲ್ ಫಿಟ್ಟಿಂಗ್ & ಭೇಟಿಗಳು",
+    bookAppointment: "ಹೊಸ ಭೇಟಿ ನಿಗದಿಪಡಿಸಿ",
+    scheduledDate: "ದಿನಾಂಕ & ಸಮಯ",
+    appointmentType: "ಭೇಟಿಯ ಉದ್ದೇಶ",
+    trialFitting: "ಮೊದಲ ಟ್ರಯಲ್ ಫಿಟ್ಟಿಂಗ್",
+    measurementSession: "ಅಳತೆ ಪಡೆಯುವಿಕೆ",
+    deliveryPickup: "ಅಂತಿಮ ವಿತರಣೆ",
+    
+    inventoryTitle: "ಟೈಲರಿಂಗ್ ಸಾಮಗ್ರಿಗಳ ದಾಸ್ತಾನು",
+    addItem: "ಹೊಸ ಸಾಮಗ್ರಿ ಸೇರಿಸಿ",
+    lowStockAlert: "ಕಡಿಮೆ ದಾಸ್ತಾನು ಎಚ್ಚರಿಕೆ",
+    quantity: "ಪ್ರಮಾಣ",
+    adjustStock: "ದಾಸ್ತಾನು ಬದಲಿಸಿ",
+    
+    publicCatalogueTitle: "ಬೊಟಿಕ್ ಸಂಗ್ರಹಣೆ (Customer Showcase)",
+    exploreDesigns: "ಹೊಸ ವಿನ್ಯಾಸಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+    browseFabrics: "ಫ್ಯಾಬ್ರಿಕ್ ಆಯ್ಕೆಗಳು",
+    whatsappInquiry: "ವಾಟ್ಸಾಪ್ ವಿಚಾರಣೆ",
+    
     cancel: "ರದ್ದುಮಾಡಿ",
     save: "ಉಳಿಸಿ",
     delete: "ಅಳಿಸಿ",
@@ -335,6 +437,12 @@ export const translations: Record<Language, Translations> = {
     navExpenses: "Expenses",
     navReports: "Analytics",
     navVoiceAssistant: "Voice Assistant",
+    navGallery: "Design Studio",
+    navFabrics: "Fabrics",
+    navAppointments: "Fittings",
+    navInventory: "Inventory",
+    navInsights: "Smart Insights",
+    navPublicCatalog: "Client Showcase",
     navLogout: "Sign Out",
     
     authTitle: "Welcome to Stitchly",
@@ -463,6 +571,48 @@ export const translations: Record<Language, Translations> = {
     voiceSaveOrderBtn: "Review & Create Order",
     voiceTryCommandsTitle: "Sample Voice Commands:",
     
+    galleryTitle: "Design Studio & Pattern Catalogue",
+    designCode: "Design Ref",
+    difficultyLevel: "Tailoring Complexity",
+    applyToOrder: "Use for New Order",
+    allDesigns: "All Designs",
+    blouses: "Blouse Patterns",
+    necklines: "Neckline Styles",
+    sleeves: "Sleeve Cuts",
+    
+    fabricsTitle: "Curated Fabric Catalogue",
+    pricePerMeter: "Price per meter",
+    inStock: "In Stock",
+    outOfStock: "Sold Out",
+    popularity: "Popularity Rank",
+    orderWithFabric: "Order with this Material",
+    
+    insightsTitle: "Smart Business Intelligence",
+    historicalActuals: "Verified Financial Records (Historical)",
+    predictiveProjections: "AI Algorithmic Projections (Forecast)",
+    capacityUtilization: "Studio Workload Capacity",
+    nextMonthRevenue: "Estimated Next Month Yield",
+    clientRetention: "Repeat Client Retention",
+    
+    appointmentsTitle: "Trial Fittings & Studio Appointments",
+    bookAppointment: "Schedule Appointment",
+    scheduledDate: "Date & Time",
+    appointmentType: "Appointment Type",
+    trialFitting: "Bespoke Trial Fitting",
+    measurementSession: "Measurement Consultation",
+    deliveryPickup: "Client Handover / Pickup",
+    
+    inventoryTitle: "Tailoring Haberdashery & Inventory",
+    addItem: "Add Stock Item",
+    lowStockAlert: "Low Stock Warning",
+    quantity: "Stock on Hand",
+    adjustStock: "Adjust Quantity",
+    
+    publicCatalogueTitle: "Boutique Showcase for Clients",
+    exploreDesigns: "Browse Design Patterns",
+    browseFabrics: "Explore Luxury Fabrics",
+    whatsappInquiry: "Inquire via WhatsApp",
+    
     cancel: "Cancel",
     save: "Save Changes",
     delete: "Delete",
@@ -489,6 +639,12 @@ export const translations: Record<Language, Translations> = {
     navExpenses: "दुकान के खर्चे",
     navReports: "एनालिटिक्स व रिपोर्ट",
     navVoiceAssistant: "वॉयस असिस्टेंट",
+    navGallery: "डिज़ाइन गैलरी",
+    navFabrics: "फैब्रिक्स",
+    navAppointments: "ट्रायल फिटिंग",
+    navInventory: "स्टॉक सामग्री",
+    navInsights: "स्मार्ट इंसाइट्स",
+    navPublicCatalog: "ग्राहक शोकेस",
     navLogout: "लॉगआउट",
     
     authTitle: "स्टिचली में स्वागत है",
@@ -616,6 +772,48 @@ export const translations: Record<Language, Translations> = {
     voiceParsedCardTitle: "पहचाना गया ऑर्डर विवरण:",
     voiceSaveOrderBtn: "पुष्टि करें और ऑर्डर बनाएं",
     voiceTryCommandsTitle: "ऐसे बोलकर देखें:",
+    
+    galleryTitle: "डिज़ाइन स्टूडियो और पैटर्न",
+    designCode: "डिज़ाइन कोड",
+    difficultyLevel: "सिलाई की जटिलता",
+    applyToOrder: "इस डिज़ाइन का ऑर्डर बनाएं",
+    allDesigns: "सभी डिज़ाइन",
+    blouses: "ब्लाउज़ पैटर्न",
+    necklines: "गले के प्रकार",
+    sleeves: "आस्तीन डिज़ाइन",
+    
+    fabricsTitle: "फैब्रिक कैटलॉग व दरें",
+    pricePerMeter: "प्रति मीटर दर",
+    inStock: "उपलब्ध है",
+    outOfStock: "समाप्त",
+    popularity: "लोकप्रियता",
+    orderWithFabric: "इस कपड़े के साथ ऑर्डर करें",
+    
+    insightsTitle: "स्मार्ट व्यापार विश्लेषण",
+    historicalActuals: "वास्तविक ऐतिहासिक आँकड़े",
+    predictiveProjections: "भविष्यवाणी व अनुमानित आय",
+    capacityUtilization: "दुकान की कार्य क्षमता",
+    nextMonthRevenue: "अगले महीने की अनुमानित आय",
+    clientRetention: "ग्राहक वापसी दर",
+    
+    appointmentsTitle: "ट्रायल फिटिंग व मुलाक़ातें",
+    bookAppointment: "नया समय तय करें",
+    scheduledDate: "तारीख और समय",
+    appointmentType: "मुलाक़ात का प्रकार",
+    trialFitting: "ट्रायल फिटिंग",
+    measurementSession: "नाप परामर्श",
+    deliveryPickup: "डिलीवरी हैंडओवर",
+    
+    inventoryTitle: "सिलाई सामग्री व धागे",
+    addItem: "नई सामग्री जोड़ें",
+    lowStockAlert: "कम स्टॉक चेतावनी",
+    quantity: "उपलब्ध मात्रा",
+    adjustStock: "स्टॉक बदलें",
+    
+    publicCatalogueTitle: "बुटीक ग्राहक शोकेस",
+    exploreDesigns: "डिज़ाइन कैटलॉग देखें",
+    browseFabrics: "शानदार फैब्रिक्स देखें",
+    whatsappInquiry: "व्हाट्सएप पूछताछ",
     
     cancel: "रद्द करें",
     save: "सुरक्षित करें",

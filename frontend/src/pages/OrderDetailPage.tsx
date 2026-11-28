@@ -18,8 +18,10 @@ import {
   Edit2,
   MessageCircle,
   Scissors,
-  FileText
+  FileText,
+  Printer
 } from 'lucide-react';
+import { ReceiptModal } from '../components/ReceiptModal';
 
 export const OrderDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -33,6 +35,7 @@ export const OrderDetailPage: React.FC = () => {
 
   // Pay Modal
   const [showPayModal, setShowPayModal] = useState<boolean>(false);
+  const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
   const [payAmount, setPayAmount] = useState<string>('');
   const [payMethod, setPayMethod] = useState<'CASH' | 'UPI' | 'OTHER'>('CASH');
   const [payNotes, setPayNotes] = useState<string>('');
@@ -162,16 +165,28 @@ export const OrderDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* WhatsApp Receipt Button */}
-        <button
-          type="button"
-          onClick={openWhatsAppReceipt}
-          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 transition-all"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span className="hidden sm:inline">{t.whatsappMessage}</span>
-          <span className="sm:hidden">WhatsApp</span>
-        </button>
+        {/* Actions Buttons */}
+        <div className="flex items-center space-x-2">
+          <button
+            type="button"
+            onClick={() => setShowReceiptModal(true)}
+            className="px-3.5 py-2 bg-[#7653C9] hover:bg-[#603eb0] text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 transition-all"
+            title="Print or view formal boutique invoice"
+          >
+            <Printer className="w-4 h-4" />
+            <span className="hidden sm:inline">{language === 'kn' ? 'ರಸೀದಿ / ಬಿಲ್' : language === 'hi' ? 'रसीद / बिल' : 'Invoice / Bill'}</span>
+            <span className="sm:hidden">{language === 'kn' ? 'ರಸೀದಿ' : 'Bill'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={openWhatsAppReceipt}
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 transition-all"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span className="hidden sm:inline">{t.whatsappMessage}</span>
+            <span className="sm:hidden">WhatsApp</span>
+          </button>
+        </div>
       </div>
 
       {/* Production Lifecycle Stages Progress */}
@@ -423,6 +438,15 @@ export const OrderDetailPage: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Printable / Shareable Boutique Receipt Modal */}
+      {showReceiptModal && (
+        <ReceiptModal
+          isOpen={showReceiptModal}
+          onClose={() => setShowReceiptModal(false)}
+          order={order}
+        />
       )}
 
     </div>

@@ -174,6 +174,88 @@ export interface TokenResponse {
   name: string;
   username: string;
   shop_name?: string | null;
+  phone?: string | null;
   preferred_language?: string | null;
   is_demo?: boolean;
+}
+
+export interface DesignGalleryItem {
+  id: number;
+  user_id?: number | null;
+  design_code: string;
+  title: string;
+  category: string;
+  svg_icon?: string | null;
+  image_url?: string | null;
+  description?: string | null;
+  tags?: string | null;
+  difficulty_level: string;
+  created_at: string;
+}
+
+export interface FabricItem {
+  id: number;
+  user_id?: number | null;
+  name: string;
+  category: string;
+  color_hex: string;
+  price_per_meter: number;
+  in_stock: boolean;
+  popularity_score: number;
+  description?: string | null;
+  care_instructions?: string | null;
+  created_at: string;
+}
+
+export interface Appointment {
+  id: number;
+  user_id: number;
+  customer_id: number;
+  customer_name?: string | null;
+  order_id?: number | null;
+  appointment_type: 'TRIAL_FITTING' | 'MEASUREMENT' | 'DELIVERY' | 'CONSULTATION' | string;
+  scheduled_at: string;
+  status: 'SCHEDULED' | 'COMPLETED' | 'RESCHEDULED' | 'CANCELLED' | string;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InventoryItem {
+  id: number;
+  user_id: number;
+  item_name: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  min_threshold: number;
+  unit_cost: number;
+  is_low_stock?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SmartInsights {
+  shop_name: string;
+  historical_metrics: {
+    total_orders_lifetime: number;
+    completed_deliveries: number;
+    total_revenue_booked: number;
+    actual_cash_collected: number;
+    actual_expenses: number;
+    net_historical_profit: number;
+    average_ticket_size: number;
+    customer_retention_rate_pct: number;
+    top_profitable_garments: Array<{ name: string; count: number; revenue: number }>;
+  };
+  predictive_forecasts: {
+    is_algorithmic_projection: boolean;
+    confidence_level: string;
+    active_orders_in_production: number;
+    active_garments_in_queue: number;
+    capacity_utilization_pct: number;
+    pipeline_receivable_forecast: number;
+    projected_next_month_revenue: number;
+    recommended_focus: string;
+  };
 }

@@ -9,6 +9,7 @@ class Token(BaseModel):
     name: str
     username: str
     shop_name: Optional[str] = None
+    phone: Optional[str] = None
     preferred_language: str = "kn"
     is_demo: bool = False
 
