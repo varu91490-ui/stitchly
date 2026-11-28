@@ -19,7 +19,10 @@ import {
   MessageCircle,
   Scissors,
   FileText,
-  Printer
+  Printer,
+  Palette,
+  Layers,
+  Ruler
 } from 'lucide-react';
 import { ReceiptModal } from '../components/ReceiptModal';
 
@@ -98,7 +101,7 @@ export const OrderDetailPage: React.FC = () => {
       setPayNotes('');
       loadOrder();
     } catch (err: any) {
-      setPayError(err.message || 'ಪಾವತಿ ದಾಖಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+      setPayError(err.message || 'Failed to record payment');
     } finally {
       setSubmittingPay(false);
     }
@@ -119,7 +122,7 @@ export const OrderDetailPage: React.FC = () => {
       `Total: Rs.${order.total_amount}\n` +
       `Advance Paid: Rs.${order.paid_amount}\n` +
       `Balance Due: Rs.${order.remaining_balance}\n` +
-      `Ready / Delivery Date: ${deliveryStr}\n\n` +
+      `Target Delivery Date: ${deliveryStr}\n\n` +
       `Thank you for trusting our boutique!`
     );
 
@@ -131,68 +134,67 @@ export const OrderDetailPage: React.FC = () => {
     { key: 'MEASURED', label: t.statusMeasured },
     { key: 'CUTTING', label: t.statusCutting },
     { key: 'STITCHING', label: t.statusStitching },
+    { key: 'FINISHING', label: t.statusFinishing },
     { key: 'READY', label: t.statusReady },
     { key: 'DELIVERED', label: t.statusDelivered },
   ];
 
   if (loading) {
-    return <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>;
+    return <div className="py-20 text-center text-[#788394] font-bold">{t.loading}</div>;
   }
 
   if (!order) {
-    return <div className="py-12 text-center text-rose-500 font-bold">{t.noCustomersFound}</div>;
+    return <div className="py-20 text-center text-rose-600 font-bold">Order not found</div>;
   }
 
   return (
-    <div className="space-y-5 animate-fadeIn max-w-3xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl mx-auto">
       
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Top Header Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center space-x-3">
           <Link
             to="/orders"
-            className="p-2.5 bg-white rounded-2xl border border-[#DDD0FF] text-[#29213D] hover:bg-[#F7F4FF] shadow-sm transition-colors"
+            className="p-2.5 bg-white rounded-xl border border-[#E5E7EB] text-[#17243A] hover:bg-[#F5F4F0] shadow-xs transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
+            <h2 className="text-xl sm:text-2xl font-black text-[#17243A] flex items-center space-x-2">
               <span>{t.orderId} #{order.id}</span>
             </h2>
-            <p className="text-xs text-slate-500 font-semibold">
-              {t.date}: {new Date(order.order_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}
+            <p className="text-xs text-[#788394] font-medium">
+              {t.date}: {new Date(order.order_date).toLocaleDateString()}
             </p>
           </div>
         </div>
 
         {/* Actions Buttons */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setShowReceiptModal(true)}
-            className="px-3.5 py-2 bg-[#7653C9] hover:bg-[#603eb0] text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 transition-all"
+            className="px-3.5 py-2 bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white rounded-xl text-xs font-bold shadow-xs flex items-center space-x-1.5 transition-all border border-[#C6A66B]/30"
             title="Print or view formal boutique invoice"
           >
-            <Printer className="w-4 h-4" />
-            <span className="hidden sm:inline">{language === 'kn' ? 'ರಸೀದಿ / ಬಿಲ್' : language === 'hi' ? 'रसीद / बिल' : 'Invoice / Bill'}</span>
-            <span className="sm:hidden">{language === 'kn' ? 'ರಸೀದಿ' : 'Bill'}</span>
+            <Printer className="w-4 h-4 text-[#C6A66B]" />
+            <span>Invoice / Bill</span>
           </button>
           <button
             type="button"
             onClick={openWhatsAppReceipt}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1.5 transition-all"
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center space-x-1.5 transition-all"
           >
             <MessageCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">{t.whatsappMessage}</span>
-            <span className="sm:hidden">WhatsApp</span>
+            <span>WhatsApp</span>
           </button>
         </div>
       </div>
 
-      {/* Production Lifecycle Stages Progress */}
-      <div className="royal-card p-4 sm:p-5 shadow-royal space-y-3">
-        <span className="text-xs font-black text-slate-500 uppercase tracking-wider block">
-          {t.orderStatus}
+      {/* 7-Stage Production Lifecycle Pipeline */}
+      <div className="studio-card p-4 sm:p-5 space-y-3">
+        <span className="text-xs font-black text-[#788394] uppercase tracking-wider block">
+          {t.orderStatus} Workflow (Click to Advance Stage)
         </span>
         <div className="flex space-x-1.5 overflow-x-auto pb-1 scrollbar-none">
           {stages.map((st) => {
@@ -204,8 +206,8 @@ export const OrderDetailPage: React.FC = () => {
                 onClick={() => handleStatusChange(st.key)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all border ${
                   isActive
-                    ? 'bg-[#7653C9] text-white border-[#7653C9] shadow-royal'
-                    : 'bg-[#F7F4FF] text-slate-600 border-[#DDD0FF] hover:bg-[#DDD0FF]/40'
+                    ? 'bg-[#17243A] text-[#E8D9B8] border-[#C6A66B] shadow-xs'
+                    : 'bg-[#F5F4F0] text-[#202B3C] border-[#E5E7EB] hover:bg-slate-200'
                 }`}
               >
                 {isActive && '✓ '}
@@ -216,177 +218,192 @@ export const OrderDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Customer Info Card */}
-      <div className="royal-card p-5 shadow-royal space-y-3">
+      {/* Customer Information Card */}
+      <div className="studio-card p-5 space-y-3">
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#7653C9]/10 text-[#7653C9] flex items-center justify-center font-black">
-              <User className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-[#17243A] text-[#C6A66B] flex items-center justify-center font-black">
+              <User className="w-5 h-5 text-[#C6A66B]" />
             </div>
             <div>
               <Link
                 to={`/customers/${order.customer_id}`}
-                className="font-black text-base text-[#29213D] hover:text-[#7653C9] underline"
+                className="font-black text-base text-[#17243A] hover:text-[#C6A66B] hover:underline"
               >
                 {order.customer_name || t.customerName}
               </Link>
-              <p className="text-xs text-slate-500 font-semibold">{t.customerHistory}</p>
+              <p className="text-xs text-[#788394] font-medium">{t.customerHistory}</p>
             </div>
           </div>
 
           {order.expected_delivery_date && (
             <div className="text-right">
-              <span className="text-[11px] font-bold text-slate-400 block">{t.deliveryDate}</span>
-              <span className="text-sm font-black text-[#7653C9]">
-                {new Date(order.expected_delivery_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}
+              <span className="text-[10px] font-bold text-[#788394] block uppercase">{t.deliveryDate}</span>
+              <span className="text-sm font-black text-[#17243A]">
+                {new Date(order.expected_delivery_date).toLocaleDateString()}
               </span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Garment Items Table */}
-      <div className="royal-card p-5 shadow-royal space-y-3">
-        <h3 className="font-black text-sm text-[#29213D] uppercase tracking-wider flex items-center space-x-2">
-          <Scissors className="w-4 h-4 text-[#7653C9]" />
-          <span>{t.garments} ({order.items.length})</span>
+      {/* Garment Items Breakdown Table */}
+      <div className="studio-card p-5 space-y-3">
+        <h3 className="font-black text-xs text-[#17243A] uppercase tracking-wider flex items-center space-x-2">
+          <Scissors className="w-4 h-4 text-[#C6A66B]" />
+          <span>{t.garments} ({order.items.length} items)</span>
         </h3>
 
-        <div className="divide-y divide-[#DDD0FF]/40">
+        <div className="divide-y divide-[#E5E7EB]">
           {order.items.map((it, idx) => (
-            <div key={idx} className="py-2.5 flex justify-between items-start">
-              <div>
-                <p className="font-extrabold text-sm text-[#29213D]">
-                  {it.garment_name} <span className="text-slate-400 font-bold">x {it.quantity}</span>
+            <div key={idx} className="py-3 flex justify-between items-start">
+              <div className="space-y-1">
+                <p className="font-black text-sm text-[#17243A]">
+                  {it.garment_name} <span className="text-[#788394] font-bold">x {it.quantity}</span>
                 </p>
                 {it.design_ref && (
-                  <p className="text-xs text-[#7653C9] font-medium mt-0.5">
-                    {t.designReference}: {it.design_ref}
+                  <p className="text-xs text-[#C6A66B] font-semibold flex items-center space-x-1">
+                    <Palette className="w-3.5 h-3.5 text-[#C6A66B]" />
+                    <span>{t.designReference}: {it.design_ref}</span>
                   </p>
                 )}
                 {it.fabric_ref && (
-                  <p className="text-xs text-slate-500 font-medium">
-                    {t.fabricDetails}: {it.fabric_ref}
+                  <p className="text-xs text-[#788394] font-medium flex items-center space-x-1">
+                    <Layers className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Fabric: {it.fabric_ref}</span>
+                  </p>
+                )}
+                {it.notes && (
+                  <p className="text-xs text-slate-500 italic">
+                    Notes: {it.notes}
                   </p>
                 )}
               </div>
-              <span className="font-black text-sm text-[#29213D]">
-                ₹{it.line_total}
-              </span>
+              <div className="text-right">
+                <span className="font-mono text-sm font-black text-[#17243A]">
+                  ₹{it.line_total}
+                </span>
+                <span className="block text-[10px] text-[#788394]">
+                  @ ₹{it.unit_price} each
+                </span>
+              </div>
             </div>
           ))}
         </div>
-
-        {order.notes && (
-          <div className="mt-3 p-3 bg-[#F7F4FF] rounded-2xl border border-[#DDD0FF] text-xs text-slate-700">
-            <span className="font-bold text-[#7653C9] block mb-0.5">{t.specialInstructions}:</span>
-            <p className="whitespace-pre-wrap">{order.notes}</p>
-          </div>
-        )}
       </div>
 
-      {/* Financials & Balance Card */}
-      <div className="royal-card p-5 shadow-royal space-y-3">
-        <div className="grid grid-cols-3 gap-2 text-center divide-x divide-[#DDD0FF]/60">
-          <div>
-            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{t.totalAmount}</span>
-            <p className="text-lg sm:text-2xl font-black text-[#29213D] mt-1">₹{order.total_amount}</p>
+      {/* Payment Summary & Recording */}
+      <div className="studio-card p-5 space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+          <h3 className="font-black text-xs text-[#17243A] uppercase tracking-wider flex items-center space-x-1.5">
+            <IndianRupee className="w-4 h-4 text-[#C6A66B]" />
+            <span>Financials & Payments History</span>
+          </h3>
+
+          {order.remaining_balance > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setPayAmount(String(order.remaining_balance));
+                setShowPayModal(true);
+              }}
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center space-x-1"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Record Payment</span>
+            </button>
+          )}
+        </div>
+
+        {/* Totals Grid */}
+        <div className="grid grid-cols-3 gap-3 text-center">
+          <div className="p-3 bg-[#F5F4F0] rounded-xl border border-[#E5E7EB]">
+            <span className="text-[10px] font-bold text-[#788394] uppercase tracking-wider block">Total Booked</span>
+            <span className="text-lg font-black text-[#17243A] mt-0.5 block">₹{order.total_amount}</span>
           </div>
-          <div>
-            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{t.advancePaid}</span>
-            <p className="text-lg sm:text-2xl font-black text-emerald-600 mt-1">₹{order.paid_amount}</p>
+
+          <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Paid to Date</span>
+            <span className="text-lg font-black text-emerald-800 mt-0.5 block">₹{order.paid_amount}</span>
           </div>
-          <div>
-            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{t.balanceDue}</span>
-            <p className={`text-lg sm:text-2xl font-black mt-1 ${order.remaining_balance > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+
+          <div className="p-3 bg-amber-50 rounded-xl border border-amber-200">
+            <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wider block">Remaining Due</span>
+            <span className={`text-lg font-black mt-0.5 block ${order.remaining_balance > 0 ? 'text-[#C6A66B]' : 'text-emerald-800'}`}>
               ₹{order.remaining_balance}
-            </p>
+            </span>
           </div>
         </div>
 
-        {order.remaining_balance > 0 && (
-          <div className="pt-2 border-t border-[#DDD0FF]/40">
-            <button
-              onClick={() => setShowPayModal(true)}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs sm:text-sm shadow-sm flex items-center justify-center space-x-1.5 transition-all active:scale-98"
-            >
-              <IndianRupee className="w-4 h-4" />
-              <span>{language === 'kn' ? 'ಬಾಕಿ ಹಣ ಪಾವತಿ ಸ್ವೀಕರಿಸಿ' : language === 'hi' ? 'बकाया भुगतान दर्ज करें' : 'Record Balance Payment'} (₹{order.remaining_balance})</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Payment History for this Order */}
-      <div className="space-y-3">
-        <h3 className="font-black text-base text-[#29213D]">
-          {language === 'kn' ? 'ಪಾವತಿಗಳ ಇತಿಹಾಸ' : language === 'hi' ? 'भुगतान इतिहास' : 'Payment Receipts'} ({payments.length})
-        </h3>
-        {payments.length === 0 ? (
-          <div className="royal-card p-5 text-center text-xs text-slate-400 font-medium">
-            {language === 'kn' ? 'ಯಾವುದೇ ಪಾವತಿ ದಾಖಲಾಗಿಲ್ಲ' : 'No payment records for this order'}
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {payments.map((p) => (
-              <div
-                key={p.id}
-                className="royal-card p-3.5 flex justify-between items-center shadow-sm"
-              >
-                <div>
-                  <p className="font-bold text-xs sm:text-sm text-[#29213D]">
-                    {p.payment_method}
-                  </p>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    {new Date(p.payment_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')} • {p.notes || p.payment_type}
-                  </p>
+        {/* Payment Transactions Log */}
+        {payments.length > 0 && (
+          <div className="space-y-2 pt-2">
+            <span className="text-[10px] font-bold text-[#788394] uppercase tracking-wider block">
+              Payment Receipts Log ({payments.length})
+            </span>
+            <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden">
+              {payments.map((p) => (
+                <div key={p.id} className="p-3 flex items-center justify-between text-xs bg-[#F5F4F0]">
+                  <div>
+                    <span className="font-bold text-[#17243A]">
+                      ₹{p.amount} ({p.payment_method})
+                    </span>
+                    <span className="text-[10px] text-[#788394] ml-2 font-medium">
+                      {new Date(p.payment_date).toLocaleDateString()}
+                    </span>
+                    {p.notes && <span className="block text-[10px] text-slate-500 italic mt-0.5">{p.notes}</span>}
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    {p.payment_type}
+                  </span>
                 </div>
-                <span className="font-black text-base text-emerald-600">+₹{p.amount}</span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
 
-      {/* Payment Modal */}
+      {/* Payment Recording Modal */}
       {showPayModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#29213D]/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-royal-lg p-6 border border-emerald-200 space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="text-base sm:text-lg font-black text-[#29213D] flex items-center space-x-2">
-                <IndianRupee className="w-5 h-5 text-emerald-600" />
-                <span>{language === 'kn' ? 'ಪಾವತಿ ದಾಖಲಿಸಿ' : 'Record Payment'}</span>
-              </h3>
-              <button onClick={() => setShowPayModal(false)} className="p-1 rounded-full hover:bg-slate-100">
-                <X className="w-5 h-5 text-slate-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB] bg-[#F5F4F0]">
+              <span className="font-black text-sm text-[#17243A]">Record Payment for Order #{order.id}</span>
+              <button
+                type="button"
+                onClick={() => setShowPayModal(false)}
+                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {payError && (
-              <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl font-medium border border-red-200">
-                {payError}
-              </div>
-            )}
+            <form onSubmit={handleRecordPayment} className="p-5 space-y-4">
+              {payError && (
+                <div className="p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-200">
+                  {payError}
+                </div>
+              )}
 
-            <form onSubmit={handleRecordPayment} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'kn' ? 'ಪಾವತಿ ಮೊತ್ತ (₹)' : 'Payment Amount (₹)'}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Payment Amount (₹) *
                 </label>
                 <input
                   type="number"
                   step="1"
-                  required
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
-                  placeholder={String(order.remaining_balance)}
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-base font-bold text-[#29213D] focus:ring-2 focus:ring-emerald-500"
+                  required
+                  min="1"
+                  max={order.remaining_balance}
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-sm font-black text-[#17243A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'kn' ? 'ಪಾವತಿ ವಿಧಾನ' : 'Payment Method'}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Payment Method
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['CASH', 'UPI', 'OTHER'] as const).map((method) => (
@@ -396,8 +413,8 @@ export const OrderDetailPage: React.FC = () => {
                       onClick={() => setPayMethod(method)}
                       className={`py-2 text-xs font-bold rounded-xl border transition-all ${
                         payMethod === method
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                          : 'bg-[#F7F4FF] text-slate-600 border-[#DDD0FF]'
+                          ? 'bg-[#17243A] text-[#E8D9B8] border-[#C6A66B]'
+                          : 'bg-[#F5F4F0] text-[#202B3C] border-[#E5E7EB]'
                       }`}
                     >
                       {method}
@@ -407,15 +424,15 @@ export const OrderDetailPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'kn' ? 'ಟಿಪ್ಪಣಿ' : 'Notes'}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Notes
                 </label>
                 <input
                   type="text"
                   value={payNotes}
                   onChange={(e) => setPayNotes(e.target.value)}
-                  placeholder="Final settlement"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-medium text-[#29213D] focus:ring-2 focus:ring-emerald-500"
+                  placeholder="e.g. Final settlement on trial"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C]"
                 />
               </div>
 
@@ -430,7 +447,7 @@ export const OrderDetailPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingPay}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-all"
                 >
                   {submittingPay ? t.loading : t.confirm}
                 </button>

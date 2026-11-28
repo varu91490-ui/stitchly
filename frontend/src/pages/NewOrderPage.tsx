@@ -11,13 +11,22 @@ import {
   Trash2,
   Check,
   Ruler,
-  Scissors
+  Scissors,
+  Palette,
+  Layers,
+  Calendar,
+  IndianRupee,
+  ShoppingBag
 } from 'lucide-react';
 
 export const NewOrderPage: React.FC = () => {
   const { t, language } = useTranslation();
   const [searchParams] = useSearchParams();
   const preselectedCustId = searchParams.get('customer_id');
+  const preselectedDesign = searchParams.get('design') || '';
+  const preselectedFabric = searchParams.get('fabric') || '';
+  const preselectedGarment = searchParams.get('garment') || 'Blouse';
+  const preselectedMeasId = searchParams.get('measurement_id');
   const navigate = useNavigate();
 
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -27,7 +36,9 @@ export const NewOrderPage: React.FC = () => {
 
   // Customer Measurements
   const [customerMeasurements, setCustomerMeasurements] = useState<Measurement[]>([]);
-  const [selectedMeasurementId, setSelectedMeasurementId] = useState<number | ''>('');
+  const [selectedMeasurementId, setSelectedMeasurementId] = useState<number | ''>(
+    preselectedMeasId ? parseInt(preselectedMeasId) : ''
+  );
 
   // Pricing Mode
   const [pricingMode, setPricingMode] = useState<'GARMENT_WISE' | 'COMBINED'>('GARMENT_WISE');
@@ -35,15 +46,22 @@ export const NewOrderPage: React.FC = () => {
 
   // Garment Items
   const [items, setItems] = useState<OrderItem[]>([
-    { garment_name: 'Blouse', quantity: 1, unit_price: 450, line_total: 450, design_ref: '', fabric_ref: '' },
+    {
+      garment_name: preselectedGarment,
+      quantity: 1,
+      unit_price: 450,
+      line_total: 450,
+      design_ref: preselectedDesign,
+      fabric_ref: preselectedFabric,
+    },
   ]);
 
   // Advance & Delivery & Specs
   const [advanceAmount, setAdvanceAmount] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'OTHER'>('CASH');
   const [deliveryDate, setDeliveryDate] = useState<string>('');
-  const [designRef, setDesignRef] = useState<string>('');
-  const [fabricRef, setFabricRef] = useState<string>('');
+  const [designRef, setDesignRef] = useState<string>(preselectedDesign);
+  const [fabricRef, setFabricRef] = useState<string>(preselectedFabric);
   const [notes, setNotes] = useState<string>('');
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -56,7 +74,12 @@ export const NewOrderPage: React.FC = () => {
   useEffect(() => {
     if (selectedCustomerId) {
       measurementService.getByCustomer(Number(selectedCustomerId))
-        .then(setCustomerMeasurements)
+        .then((mList) => {
+          setCustomerMeasurements(mList);
+          if (preselectedMeasId) {
+            handleApplyMeasurement(parseInt(preselectedMeasId), mList);
+          }
+        })
         .catch(console.error);
     } else {
       setCustomerMeasurements([]);
@@ -64,8 +87,8 @@ export const NewOrderPage: React.FC = () => {
     }
   }, [selectedCustomerId]);
 
-  const handleApplyMeasurement = (measId: number) => {
-    const meas = customerMeasurements.find((m) => m.id === measId);
+  const handleApplyMeasurement = (measId: number, list = customerMeasurements) => {
+    const meas = list.find((m) => m.id === measId);
     if (!meas) return;
     setSelectedMeasurementId(measId);
 
@@ -101,8 +124,8 @@ export const NewOrderPage: React.FC = () => {
         quantity: 1,
         unit_price: defaultPrice,
         line_total: defaultPrice,
-        design_ref: '',
-        fabric_ref: '',
+        design_ref: designRef || '',
+        fabric_ref: fabricRef || '',
       },
     ]);
   };
@@ -118,112 +141,116 @@ export const NewOrderPage: React.FC = () => {
     return items.reduce((acc, curr) => acc + (curr.line_total || 0), 0);
   };
 
-  const setQuickDate = (daysFromNow: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + daysFromNow);
-    setDeliveryDate(d.toISOString().split('T')[0]);
+  const balanceDue = (): number => {
+    const tot = calculatedOrderTotal();
+    const adv = parseFloat(advanceAmount) || 0;
+    return Math.max(0, tot - adv);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
     if (!selectedCustomerId) {
       setError(language === 'kn' ? 'ದಯವಿಟ್ಟು ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Please select a customer');
       return;
     }
     if (items.length === 0) {
-      setError(language === 'kn' ? 'ಕನಿಷ್ಠ ಒಂದು ಬಟ್ಟೆಯ ವಿವರವನ್ನು ಸೇರಿಸಿ' : 'Please add at least one garment');
+      setError(language === 'kn' ? 'ಕನಿಷ್ಠ ಒಂದು ವಸ್ತ್ರವನ್ನು ಸೇರಿಸಿ' : 'Please add at least one garment');
       return;
     }
-    if (pricingMode === 'COMBINED' && (!combinedTotal || parseFloat(combinedTotal) <= 0)) {
-      setError(language === 'kn' ? 'ಒಟ್ಟು ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ' : 'Please enter total amount');
+
+    const total = calculatedOrderTotal();
+    if (total <= 0) {
+      setError(language === 'kn' ? 'ಆರ್ಡರ್ ಒಟ್ಟು ಮೊತ್ತವು 0 ಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು' : 'Total order amount must be greater than zero');
       return;
     }
 
     setLoading(true);
-    setError(null);
 
     try {
-      const totalAmt = calculatedOrderTotal();
-      const advAmt = advanceAmount ? parseFloat(advanceAmount) : undefined;
-      const delDate = deliveryDate ? new Date(deliveryDate).toISOString() : null;
-
-      const created = await orderService.create({
+      const orderData = {
         customer_id: Number(selectedCustomerId),
         pricing_mode: pricingMode,
-        total_amount: totalAmt,
-        items,
-        expected_delivery_date: delDate,
-        advance_amount: advAmt,
+        total_amount: total,
+        advance_paid: parseFloat(advanceAmount) || 0,
         payment_method: paymentMethod,
-        design_ref: designRef || undefined,
-        fabric_ref: fabricRef || undefined,
+        expected_delivery_date: deliveryDate ? new Date(deliveryDate).toISOString() : undefined,
         notes: notes || undefined,
-      });
+        items: items.map((it) => ({
+          garment_name: it.garment_name,
+          quantity: it.quantity,
+          unit_price: pricingMode === 'COMBINED' ? 0 : it.unit_price,
+          line_total: pricingMode === 'COMBINED' ? 0 : it.line_total,
+          design_ref: it.design_ref || designRef || undefined,
+          fabric_ref: it.fabric_ref || fabricRef || undefined,
+          notes: it.notes || undefined,
+        })),
+      };
 
+      const created = await orderService.create(orderData);
       window.dispatchEvent(new Event('order_updated'));
       navigate(`/orders/${created.id}`);
     } catch (err: any) {
-      setError(err.message || 'ಆರ್ಡರ್ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+      setError(err.message || 'Failed to create order');
     } finally {
       setLoading(false);
     }
   };
 
-  const total = calculatedOrderTotal();
-  const advance = parseFloat(advanceAmount) || 0;
-  const balance = Math.max(0, total - advance);
-
-  const garmentPresets = [
-    { name: t.garmentBlouse, raw: 'Blouse', price: 450 },
-    { name: t.garmentKurti, raw: 'Kurti', price: 500 },
-    { name: t.garmentChuridar, raw: 'Churidar', price: 650 },
-    { name: t.garmentSareeFalls, raw: 'Saree Falls', price: 150 },
-    { name: t.garmentLehenga, raw: 'Lehenga', price: 1200 },
-    { name: t.garmentPant, raw: 'Trouser', price: 550 },
-    { name: t.garmentAlteration, raw: 'Alteration', price: 100 },
+  const standardGarments = [
+    { label: t.garmentBlouse, defaultPrice: 450 },
+    { label: t.garmentKurti, defaultPrice: 350 },
+    { label: t.garmentChuridar, defaultPrice: 400 },
+    { label: t.garmentSareeFalls, defaultPrice: 150 },
+    { label: t.garmentLehenga, defaultPrice: 1200 },
+    { label: t.garmentPant, defaultPrice: 500 },
   ];
 
   return (
-    <div className="space-y-5 animate-fadeIn max-w-3xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-300 max-w-3xl mx-auto">
       
       {/* Header */}
       <div className="flex items-center space-x-3">
         <Link
           to="/orders"
-          className="p-2.5 bg-white rounded-2xl border border-[#DDD0FF] text-[#29213D] hover:bg-[#F7F4FF] shadow-sm transition-colors"
+          className="p-2.5 bg-white rounded-xl border border-[#E5E7EB] text-[#17243A] hover:bg-[#F5F4F0] shadow-xs transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
-            <Scissors className="w-6 h-6 text-[#7653C9]" />
+          <h2 className="text-xl sm:text-2xl font-black text-[#17243A] flex items-center space-x-2">
             <span>{t.createNewOrder}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-semibold">{t.appTagline}</p>
+          <p className="text-xs text-[#788394] font-medium mt-0.5">
+            {language === 'kn'
+              ? 'ಗ್ರಾಹಕರ ಹೊಸ ಆರ್ಡರ್, ಅಳತೆಗಳು ಹಾಗೂ ಮುಂಗಡ ಪಾವತಿಯನ್ನು ನಮೂದಿಸಿ'
+              : 'Itemized garment booking with digital measurements and advance receipts'}
+          </p>
         </div>
       </div>
 
       {error && (
-        <div className="p-3.5 bg-red-50 text-red-700 text-xs sm:text-sm rounded-2xl font-semibold border border-red-200">
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-bold">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         
-        {/* Customer Selection Card */}
-        <div className="royal-card p-5 shadow-royal space-y-3">
-          <label className="block text-xs font-black text-[#29213D] uppercase tracking-wider">
+        {/* Step 1: Customer Selection */}
+        <div className="studio-card p-5 space-y-3">
+          <label className="block text-xs font-black uppercase tracking-wider text-[#17243A]">
             1. {t.customerName} *
           </label>
           <div className="flex space-x-2">
             <select
-              required
               value={selectedCustomerId}
               onChange={(e) => setSelectedCustomerId(e.target.value ? Number(e.target.value) : '')}
-              className="flex-1 px-3 py-2.5 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-bold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+              required
+              className="flex-1 px-3.5 py-2.5 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
             >
-              <option value="">-- {t.customerName} {language === 'kn' ? 'ಆಯ್ಕೆಮಾಡಿ' : language === 'hi' ? 'चुनें' : 'Select'} --</option>
+              <option value="">-- {language === 'kn' ? 'ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Select Customer'} --</option>
               {customers.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} {c.phone ? `(${c.phone})` : ''}
@@ -232,19 +259,18 @@ export const NewOrderPage: React.FC = () => {
             </select>
             <Link
               to="/customers"
-              className="px-3.5 py-2.5 bg-[#7653C9]/10 hover:bg-[#7653C9]/20 text-[#7653C9] border border-[#7653C9]/30 rounded-xl text-xs font-bold flex items-center space-x-1"
+              className="px-3 py-2 bg-[#F5F4F0] hover:bg-slate-200 text-[#17243A] border border-[#E5E7EB] rounded-xl text-xs font-bold flex items-center space-x-1"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{language === 'kn' ? 'ಹೊಸ' : language === 'hi' ? 'नया' : 'New'}</span>
+              <Plus className="w-4 h-4 text-[#C6A66B]" />
+              <span className="hidden sm:inline">New Client</span>
             </Link>
           </div>
 
-          {/* Saved Measurements Autofill Chip */}
+          {/* Autofill from Customer Saved Measurements */}
           {customerMeasurements.length > 0 && (
-            <div className="pt-2 border-t border-[#DDD0FF]/40">
-              <span className="text-[11px] font-bold text-[#7653C9] flex items-center space-x-1 mb-1.5">
-                <Ruler className="w-3.5 h-3.5" />
-                <span>{t.savedMeasurementsForCustomer}:</span>
+            <div className="pt-2">
+              <span className="text-[10px] font-bold text-[#C6A66B] uppercase tracking-wider block mb-1">
+                Autofill Saved Measurement Profile:
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {customerMeasurements.map((m) => (
@@ -252,13 +278,13 @@ export const NewOrderPage: React.FC = () => {
                     key={m.id}
                     type="button"
                     onClick={() => handleApplyMeasurement(m.id)}
-                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
+                    className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
                       selectedMeasurementId === m.id
-                        ? 'bg-[#7653C9] text-white border-[#7653C9] shadow-sm'
-                        : 'bg-[#F7F4FF] text-[#29213D] border-[#DDD0FF] hover:border-[#7653C9]'
+                        ? 'bg-[#17243A] text-[#E8D9B8] border-[#C6A66B]'
+                        : 'bg-[#F5F4F0] text-[#202B3C] border-[#E5E7EB] hover:bg-slate-200'
                     }`}
                   >
-                    {m.garment_type} {m.title ? `(${m.title})` : ''} - {t.useThisMeasurement}
+                    {m.garment_type.toUpperCase()} ({m.unit})
                   </button>
                 ))}
               </div>
@@ -266,303 +292,221 @@ export const NewOrderPage: React.FC = () => {
           )}
         </div>
 
-        {/* Garment Quick Chips Selector */}
-        <div className="royal-card p-5 shadow-royal space-y-3">
-          <div className="flex justify-between items-center">
-            <label className="text-xs font-black text-[#29213D] uppercase tracking-wider">
-              2. {t.garments}
+        {/* Step 2: Garment Items */}
+        <div className="studio-card p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-black uppercase tracking-wider text-[#17243A]">
+              2. {t.garments} & Tailoring Items
             </label>
-            {/* Pricing Mode Toggle */}
-            <div className="flex bg-[#F7F4FF] rounded-xl p-0.5 border border-[#DDD0FF]">
+            
+            {/* Pricing Mode Switcher */}
+            <div className="flex p-1 bg-[#F5F4F0] rounded-xl border border-[#E5E7EB]">
               <button
                 type="button"
                 onClick={() => setPricingMode('GARMENT_WISE')}
                 className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
-                  pricingMode === 'GARMENT_WISE' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-500'
+                  pricingMode === 'GARMENT_WISE' ? 'bg-white text-[#17243A] shadow-xs' : 'text-[#788394]'
                 }`}
               >
-                {t.garmentWisePricing}
+                Itemized
               </button>
               <button
                 type="button"
                 onClick={() => setPricingMode('COMBINED')}
                 className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
-                  pricingMode === 'COMBINED' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-500'
+                  pricingMode === 'COMBINED' ? 'bg-white text-[#17243A] shadow-xs' : 'text-[#788394]'
                 }`}
               >
-                {t.combinedPricing}
+                Combined
               </button>
             </div>
           </div>
 
-          {/* Quick presets chips */}
-          <div className="flex flex-wrap gap-1.5">
-            {garmentPresets.map((p, idx) => (
+          {/* Quick Garment Add Chips */}
+          <div className="flex flex-wrap gap-1.5 pb-1">
+            {standardGarments.map((g) => (
               <button
-                key={idx}
+                key={g.label}
                 type="button"
-                onClick={() => handleAddItem(p.raw, p.price)}
-                className="px-2.5 py-1 rounded-xl bg-[#F7F4FF] hover:bg-[#DDD0FF]/50 border border-[#DDD0FF] text-[11px] font-bold text-[#29213D] flex items-center space-x-1 transition-colors"
+                onClick={() => handleAddItem(g.label, g.defaultPrice)}
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#F5F4F0] hover:bg-[#FAF5EA] text-[#202B3C] border border-[#E5E7EB] hover:border-[#C6A66B]/50 flex items-center space-x-1"
               >
-                <span>+ {p.name}</span>
-                <span className="text-slate-400 font-semibold">(₹{p.price})</span>
+                <span>+ {g.label}</span>
               </button>
             ))}
           </div>
 
-          {/* Order Items Table / Rows */}
-          <div className="space-y-2 pt-2">
-            {items.map((it, idx) => (
+          {/* Items Table / List */}
+          <div className="space-y-2.5">
+            {items.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-2xl bg-[#F7F4FF] border border-[#DDD0FF] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2"
+                className="p-3 bg-[#F5F4F0] rounded-xl border border-[#E5E7EB] space-y-2"
               >
-                <div className="flex-1 w-full sm:w-auto">
+                <div className="flex items-center space-x-2">
                   <input
                     type="text"
-                    value={it.garment_name}
+                    value={item.garment_name}
                     onChange={(e) => handleItemChange(idx, 'garment_name', e.target.value)}
-                    placeholder="Garment name"
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#DDD0FF] rounded-xl text-xs font-bold text-[#29213D]"
+                    required
+                    placeholder="Garment Name"
+                    className="flex-1 px-3 py-1.5 bg-white border border-[#E5E7EB] rounded-lg text-xs font-bold text-[#17243A]"
                   />
-                  <div className="grid grid-cols-2 gap-2 mt-1.5">
-                    <input
-                      type="text"
-                      value={it.design_ref || ''}
-                      onChange={(e) => handleItemChange(idx, 'design_ref', e.target.value)}
-                      placeholder="Neck / back cut (Optional)"
-                      className="w-full px-2 py-1 bg-white border border-[#DDD0FF] rounded-lg text-[11px] text-slate-700"
-                    />
-                    <input
-                      type="text"
-                      value={it.fabric_ref || ''}
-                      onChange={(e) => handleItemChange(idx, 'fabric_ref', e.target.value)}
-                      placeholder="Fabric notes (Optional)"
-                      className="w-full px-2 py-1 bg-white border border-[#DDD0FF] rounded-lg text-[11px] text-slate-700"
-                    />
-                  </div>
-                </div>
 
-                <div className="flex items-center space-x-2 self-end sm:self-center">
-                  <div className="w-16">
-                    <span className="text-[10px] text-slate-400 block sm:hidden">Qty</span>
+                  <div className="w-20">
                     <input
                       type="number"
                       min="1"
-                      value={it.quantity}
+                      value={item.quantity}
                       onChange={(e) => handleItemChange(idx, 'quantity', parseInt(e.target.value) || 1)}
-                      className="w-full px-2 py-1 bg-white border border-[#DDD0FF] rounded-xl text-xs font-bold text-center text-[#29213D]"
+                      className="w-full px-2 py-1.5 bg-white border border-[#E5E7EB] rounded-lg text-xs font-bold text-center text-[#17243A]"
+                      title="Quantity"
                     />
                   </div>
 
                   {pricingMode === 'GARMENT_WISE' && (
-                    <div className="w-20">
-                      <span className="text-[10px] text-slate-400 block sm:hidden">Price</span>
+                    <div className="w-24">
                       <input
                         type="number"
                         min="0"
                         step="10"
-                        value={it.unit_price}
+                        value={item.unit_price}
                         onChange={(e) => handleItemChange(idx, 'unit_price', parseFloat(e.target.value) || 0)}
-                        className="w-full px-2 py-1 bg-white border border-[#DDD0FF] rounded-xl text-xs font-bold text-center text-[#29213D]"
+                        placeholder="₹ Unit"
+                        className="w-full px-2 py-1.5 bg-white border border-[#E5E7EB] rounded-lg text-xs font-bold text-right text-[#17243A]"
                       />
                     </div>
-                  )}
-
-                  {pricingMode === 'GARMENT_WISE' && (
-                    <span className="text-xs font-black text-[#29213D] w-16 text-right">
-                      ₹{it.line_total}
-                    </span>
                   )}
 
                   {items.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(idx)}
-                      className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-rose-100 text-slate-400 hover:text-rose-600"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <input
+                    type="text"
+                    value={item.design_ref || ''}
+                    onChange={(e) => handleItemChange(idx, 'design_ref', e.target.value)}
+                    placeholder="Design Ref (e.g. BL-101 Royal Princess Cut)"
+                    className="w-full px-2.5 py-1 bg-white border border-[#E5E7EB] rounded-lg text-[11px] text-[#202B3C]"
+                  />
+                  <input
+                    type="text"
+                    value={item.fabric_ref || ''}
+                    onChange={(e) => handleItemChange(idx, 'fabric_ref', e.target.value)}
+                    placeholder="Fabric Spec (e.g. Mulberry Silk)"
+                    className="w-full px-2.5 py-1 bg-white border border-[#E5E7EB] rounded-lg text-[11px] text-[#202B3C]"
+                  />
                 </div>
               </div>
             ))}
           </div>
 
           {pricingMode === 'COMBINED' && (
-            <div className="pt-2">
-              <label className="block text-xs font-bold text-[#29213D] mb-1">
-                {t.combinedPricing} ({t.totalAmount} ₹) *
+            <div>
+              <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                {t.combinedPricing} (₹) *
               </label>
               <input
                 type="number"
-                required
+                min="1"
                 value={combinedTotal}
                 onChange={(e) => setCombinedTotal(e.target.value)}
-                placeholder="1000"
-                className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-base font-bold text-[#29213D]"
+                required
+                placeholder="Total package stitched price"
+                className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-sm font-black text-[#17243A]"
               />
             </div>
           )}
         </div>
 
-        {/* Delivery & Financial Specs */}
-        <div className="royal-card p-5 shadow-royal space-y-3">
-          <label className="block text-xs font-black text-[#29213D] uppercase tracking-wider">
-            3. {t.deliveryDate} & {t.advancePaid}
+        {/* Step 3: Advance Payment, Delivery Date & Notes */}
+        <div className="studio-card p-5 space-y-4">
+          <label className="block text-xs font-black uppercase tracking-wider text-[#17243A]">
+            3. Financial Terms & Delivery
           </label>
 
-          {/* Quick Date buttons */}
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">
-              {t.deliveryDate}
-            </label>
-            <div className="flex flex-wrap gap-1.5 mb-2">
-              <button
-                type="button"
-                onClick={() => setQuickDate(1)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#F7F4FF] border border-[#DDD0FF] text-[#29213D] hover:bg-[#DDD0FF]/40"
-              >
-                +1 {language === 'kn' ? 'ದಿನ (ನಾಳೆ)' : language === 'hi' ? 'दिन (कल)' : 'Day (Tomorrow)'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setQuickDate(3)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#F7F4FF] border border-[#DDD0FF] text-[#29213D] hover:bg-[#DDD0FF]/40"
-              >
-                +3 {language === 'kn' ? 'ದಿನಗಳು' : language === 'hi' ? 'दिन' : 'Days'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setQuickDate(7)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#F7F4FF] border border-[#DDD0FF] text-[#29213D] hover:bg-[#DDD0FF]/40"
-              >
-                +1 {language === 'kn' ? 'ವಾರ' : language === 'hi' ? 'सप्ताह' : 'Week'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setQuickDate(14)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#F7F4FF] border border-[#DDD0FF] text-[#29213D] hover:bg-[#DDD0FF]/40"
-              >
-                +2 {language === 'kn' ? 'ವಾರಗಳು' : language === 'hi' ? 'सप्ताह' : 'Weeks'}
-              </button>
-            </div>
-            <input
-              type="date"
-              value={deliveryDate}
-              onChange={(e) => setDeliveryDate(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D]"
-            />
-          </div>
-
-          {/* Advance & Payment Method */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-[#202B3C] mb-1">
                 {t.advancePaid} (₹)
               </label>
               <input
                 type="number"
-                step="50"
+                min="0"
+                step="10"
                 value={advanceAmount}
                 onChange={(e) => setAdvanceAmount(e.target.value)}
-                placeholder="200"
-                className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-bold text-[#29213D]"
+                placeholder="0.00"
+                className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-sm font-black text-emerald-700"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                {language === 'kn' ? 'ಮುಂಗಡ ಪಾವತಿ ವಿಧಾನ' : language === 'hi' ? 'भुगतान विधि' : 'Advance Payment Method'}
-              </label>
-              <div className="flex bg-[#F7F4FF] rounded-xl p-1 border border-[#DDD0FF]">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('CASH')}
-                  className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                    paymentMethod === 'CASH' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-500'
-                  }`}
-                >
-                  Cash
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('UPI')}
-                  className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                    paymentMethod === 'UPI' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-500'
-                  }`}
-                >
-                  UPI
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                {t.designReference}
+              <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                {t.deliveryDate}
               </label>
               <input
-                type="text"
-                value={designRef}
-                onChange={(e) => setDesignRef(e.target.value)}
-                placeholder="e.g. Silk Saree Blouse / U-Neck"
-                className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-semibold text-[#29213D]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                {t.fabricDetails}
-              </label>
-              <input
-                type="text"
-                value={fabricRef}
-                onChange={(e) => setFabricRef(e.target.value)}
-                placeholder="e.g. Mysore Silk / Cotton Lining"
-                className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-semibold text-[#29213D]"
+                type="date"
+                value={deliveryDate}
+                onChange={(e) => setDeliveryDate(e.target.value)}
+                className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#17243A]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">
+            <label className="block text-xs font-bold text-[#202B3C] mb-1">
               {t.specialInstructions}
             </label>
             <textarea
-              rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Lining material included, boat neck front, latkan lace on back"
-              className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-medium text-[#29213D]"
+              rows={3}
+              placeholder="Neckline depths, hook placement, piping preference, lining notes..."
+              className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
             />
           </div>
+
+          {/* Financial Calculation Summary Bar */}
+          <div className="p-3.5 bg-[#FAF5EA] rounded-xl border border-[#C6A66B]/30 flex items-center justify-between text-xs font-bold">
+            <div>
+              <span className="text-[#788394] block text-[10px]">TOTAL VALUE:</span>
+              <span className="text-base font-black text-[#17243A]">₹{calculatedOrderTotal()}</span>
+            </div>
+            <div>
+              <span className="text-emerald-800 block text-[10px]">ADVANCE:</span>
+              <span className="text-base font-black text-emerald-800">₹{parseFloat(advanceAmount) || 0}</span>
+            </div>
+            <div className="text-right">
+              <span className="text-[#C6A66B] block text-[10px]">BALANCE DUE:</span>
+              <span className="text-base font-black text-[#C6A66B]">₹{balanceDue()}</span>
+            </div>
+          </div>
         </div>
 
-        {/* Calculation & Summary Footer Card */}
-        <div className="royal-card p-5 shadow-royal-lg bg-gradient-to-r from-[#29213D] to-[#3B2C5C] text-white space-y-3">
-          <div className="flex justify-between items-center text-xs text-[#DDD0FF]">
-            <span>{t.totalAmount}:</span>
-            <span className="text-base font-bold text-white">₹{total}</span>
-          </div>
-          <div className="flex justify-between items-center text-xs text-[#DDD0FF]">
-            <span>{t.advancePaid}:</span>
-            <span className="text-base font-bold text-emerald-300">₹{advance}</span>
-          </div>
-          <div className="flex justify-between items-center text-sm font-black pt-2 border-t border-white/20">
-            <span>{t.balanceDue}:</span>
-            <span className="text-xl font-black text-amber-300">₹{balance}</span>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-[#7653C9] to-[#A78BFA] hover:from-[#603FA8] hover:to-[#7653C9] text-white rounded-2xl font-black text-sm shadow-royal flex items-center justify-center space-x-2 transition-all active:scale-98 mt-2"
-          >
-            <Check className="w-5 h-5 text-amber-300" />
-            <span>{loading ? t.loading : t.saveOrder}</span>
-          </button>
-        </div>
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-3 bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white rounded-xl text-sm font-extrabold shadow-sm transition-all flex items-center justify-center space-x-2 border border-[#C6A66B]/30 disabled:opacity-50"
+        >
+          {loading ? (
+            <span>{t.loading}</span>
+          ) : (
+            <>
+              <Check className="w-4 h-4 text-[#C6A66B]" />
+              <span>{t.saveOrder}</span>
+            </>
+          )}
+        </button>
 
       </form>
 

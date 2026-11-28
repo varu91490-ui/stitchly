@@ -11,12 +11,28 @@ from app.api.deps import get_current_user
 router = APIRouter()
 
 BUNDLED_INVENTORY_STARTER = [
+    # Fabrics & Linings
+    {"item_name": "Cotton Voile Premium Lining Fabric", "category": "FABRIC", "quantity": 35.0, "unit": "meters", "min_threshold": 15.0, "unit_cost": 65.0},
+    {"item_name": "Butter Crepe Luxury Lining Fabric", "category": "LINING", "quantity": 28.0, "unit": "meters", "min_threshold": 10.0, "unit_cost": 55.0},
+    # Threads
     {"item_name": "Golden Zari Thread Spools (No. 40)", "category": "THREAD", "quantity": 18.0, "unit": "spools", "min_threshold": 5.0, "unit_cost": 45.0},
-    {"item_name": "Premium YKK Invisible Concealed Zips (12 inch)", "category": "ZIP", "quantity": 4.0, "unit": "units", "min_threshold": 10.0, "unit_cost": 25.0}, # Low stock trigger
-    {"item_name": "Cotton Voile Premium Lining Fabric", "category": "LINING", "quantity": 35.0, "unit": "meters", "min_threshold": 15.0, "unit_cost": 65.0},
-    {"item_name": "Brass Reinforced Saree Blouse Hooks (Pack of 50)", "category": "HOOK", "quantity": 6.0, "unit": "packets", "min_threshold": 3.0, "unit_cost": 30.0},
-    {"item_name": "Handmade Silk Dori Tassels & Latkans (Pairs)", "category": "LACE", "quantity": 3.0, "unit": "pairs", "min_threshold": 8.0, "unit_cost": 80.0}, # Low stock trigger
-    {"item_name": "Hard Canvas Collar & Neck Stiffener Band", "category": "ACCESSORY", "quantity": 12.0, "unit": "meters", "min_threshold": 5.0, "unit_cost": 40.0},
+    {"item_name": "Core Spun Polyester Thread Reels (Assorted)", "category": "THREAD", "quantity": 4.0, "unit": "boxes", "min_threshold": 8.0, "unit_cost": 180.0},
+    # Buttons
+    {"item_name": "Mother of Pearl Natural Shell Buttons (18L)", "category": "BUTTON", "quantity": 120.0, "unit": "pieces", "min_threshold": 50.0, "unit_cost": 2.50},
+    {"item_name": "Handmade Silk Potli Buttons (Golden / Red)", "category": "BUTTON", "quantity": 25.0, "unit": "pieces", "min_threshold": 60.0, "unit_cost": 4.00},
+    # Zippers
+    {"item_name": "Premium YKK Invisible Concealed Zips (12 in)", "category": "ZIPPER", "quantity": 4.0, "unit": "pieces", "min_threshold": 12.0, "unit_cost": 25.0},
+    {"item_name": "Antique Brass Metal Jacket Zippers (18 in)", "category": "ZIPPER", "quantity": 15.0, "unit": "pieces", "min_threshold": 5.0, "unit_cost": 45.0},
+    # Hooks
+    {"item_name": "Brass Reinforced Saree Blouse Hooks (Pack of 50)", "category": "HOOK", "quantity": 8.0, "unit": "packets", "min_threshold": 3.0, "unit_cost": 30.0},
+    {"item_name": "Metal Trouser Waistband Clasp Hooks", "category": "HOOK", "quantity": 2.0, "unit": "boxes", "min_threshold": 4.0, "unit_cost": 120.0},
+    # Lace & Border
+    {"item_name": "Gota Patti Scalloped Golden Border Lace", "category": "LACE", "quantity": 42.0, "unit": "meters", "min_threshold": 15.0, "unit_cost": 35.0},
+    # Embroidery Materials
+    {"item_name": "Japanese Glass Cutdana & Moti Beads", "category": "EMBROIDERY", "quantity": 5.0, "unit": "packets", "min_threshold": 10.0, "unit_cost": 85.0},
+    # Tailoring Supplies
+    {"item_name": "Hard Canvas Collar & Neck Stiffener Band", "category": "SUPPLY", "quantity": 16.0, "unit": "meters", "min_threshold": 5.0, "unit_cost": 40.0},
+    {"item_name": "Organ Titanium Sewing Needles (Sizes 14 & 16)", "category": "SUPPLY", "quantity": 3.0, "unit": "boxes", "min_threshold": 6.0, "unit_cost": 95.0},
 ]
 
 def ensure_starter_inventory(db: Session, user_id: int):
@@ -98,7 +114,7 @@ def update_inventory_item(
 @router.post("/{item_id}/adjust", response_model=InventoryResponse)
 def adjust_inventory_quantity(
     item_id: int,
-    delta: float, # can be positive (+5) or negative (-2)
+    delta: float,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):

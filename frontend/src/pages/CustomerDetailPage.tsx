@@ -20,7 +20,8 @@ import {
   Sparkles,
   Ruler,
   MapPin,
-  ExternalLink
+  ExternalLink,
+  ChevronRight
 } from 'lucide-react';
 
 export const CustomerDetailPage: React.FC = () => {
@@ -86,7 +87,7 @@ export const CustomerDetailPage: React.FC = () => {
         customer_id: customerId,
         amount: amt,
         payment_method: payMethod,
-        payment_type: 'PARTIAL',
+        payment_type: amt >= (customer?.outstanding_balance || 0) ? 'FULL' : 'PARTIAL',
         notes: payNotes || undefined,
       });
       setShowPayModal(false);
@@ -94,7 +95,7 @@ export const CustomerDetailPage: React.FC = () => {
       setPayNotes('');
       loadData();
     } catch (err: any) {
-      setPayError(err.message || 'ಪಾವತಿ ದಾಖಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+      setPayError(err.message || 'Payment recording failed');
     } finally {
       setSubmittingPay(false);
     }
@@ -103,51 +104,48 @@ export const CustomerDetailPage: React.FC = () => {
   const getStatusBadge = (status: string) => {
     const s = status.toUpperCase();
     if (s === 'READY') {
-      return { label: t.statusReady, bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+      return { label: t.statusReady, bg: 'bg-emerald-50 text-emerald-800 border-emerald-300' };
     }
     if (s === 'DELIVERED') {
-      return { label: t.statusDelivered, bg: 'bg-purple-100 text-purple-800 border-purple-300' };
+      return { label: t.statusDelivered, bg: 'bg-slate-100 text-slate-700 border-slate-300' };
     }
     if (s === 'CUTTING' || s === 'STITCHING' || s === 'FINISHING' || s === 'IN_PROGRESS') {
-      return { label: t.statusStitching, bg: 'bg-amber-100 text-amber-900 border-amber-300' };
+      return { label: t.statusStitching, bg: 'bg-amber-50 text-amber-900 border-amber-300' };
     }
-    if (s === 'MEASURED') {
-      return { label: t.statusMeasured, bg: 'bg-blue-100 text-blue-800 border-blue-300' };
-    }
-    return { label: t.statusNew, bg: 'bg-slate-100 text-slate-800 border-slate-300' };
+    return { label: t.statusNew, bg: 'bg-[#FAF5EA] text-[#C6A66B] border-[#C6A66B]/40' };
   };
 
   if (loading) {
-    return <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>;
+    return <div className="py-20 text-center text-[#788394] font-bold text-sm">{t.loading}</div>;
   }
 
   if (!customer) {
-    return <div className="py-12 text-center text-rose-500 font-bold">{t.noCustomersFound}</div>;
+    return <div className="py-20 text-center text-rose-600 font-bold text-sm">{t.noCustomersFound}</div>;
   }
 
   return (
-    <div className="space-y-5 animate-fadeIn max-w-3xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl mx-auto">
       
       {/* Back Button and Title Header */}
       <div className="flex items-center space-x-3">
         <Link
           to="/customers"
-          className="p-2.5 bg-white rounded-2xl border border-[#DDD0FF] text-[#29213D] hover:bg-[#F7F4FF] shadow-sm transition-colors"
+          className="p-2.5 bg-white rounded-xl border border-[#E5E7EB] text-[#17243A] hover:bg-[#F5F4F0] shadow-xs transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div className="min-w-0">
-          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] truncate">{customer.name}</h2>
-          <div className="flex items-center space-x-3 text-xs text-slate-500 font-semibold mt-0.5 flex-wrap">
+          <h2 className="text-xl sm:text-2xl font-black text-[#17243A] truncate">{customer.name}</h2>
+          <div className="flex items-center space-x-3 text-xs text-[#788394] font-medium mt-0.5 flex-wrap">
             {customer.phone && (
               <span className="flex items-center space-x-1">
-                <Phone className="w-3.5 h-3.5 text-[#7653C9]" />
+                <Phone className="w-3.5 h-3.5 text-[#C6A66B]" />
                 <span>{customer.phone}</span>
               </span>
             )}
             {customer.address && (
               <span className="flex items-center space-x-1">
-                <MapPin className="w-3.5 h-3.5 text-[#7653C9]" />
+                <MapPin className="w-3.5 h-3.5 text-[#C6A66B]" />
                 <span>{customer.address}</span>
               </span>
             )}
@@ -156,126 +154,115 @@ export const CustomerDetailPage: React.FC = () => {
       </div>
 
       {/* Financial Overview Card */}
-      <div className="royal-card p-5 shadow-royal space-y-4">
-        <div className="grid grid-cols-3 gap-2 text-center divide-x divide-[#DDD0FF]/60">
+      <div className="studio-card p-5 space-y-4">
+        <div className="grid grid-cols-3 gap-2 text-center divide-x divide-[#E5E7EB]">
           <div>
-            <span className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase tracking-wider">
-              {language === 'kn' ? 'ಒಟ್ಟು ವ್ಯಾಪಾರ' : language === 'hi' ? 'कुल व्यवसाय' : 'Total Value'}
+            <span className="text-[10px] sm:text-[11px] font-bold text-[#788394] uppercase tracking-wider block">
+              Total Business Value
             </span>
-            <p className="text-lg sm:text-2xl font-black text-[#29213D] mt-1">₹{customer.total_order_value}</p>
+            <p className="text-lg sm:text-2xl font-black text-[#17243A] mt-1">₹{customer.total_order_value}</p>
           </div>
           <div>
-            <span className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">
               {t.advancePaid}
             </span>
-            <p className="text-lg sm:text-2xl font-black text-emerald-600 mt-1">₹{customer.total_paid}</p>
+            <p className="text-lg sm:text-2xl font-black text-emerald-700 mt-1">₹{customer.total_paid}</p>
           </div>
           <div>
-            <span className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] sm:text-[11px] font-bold text-[#788394] uppercase tracking-wider block">
               {t.balanceDue}
             </span>
-            <p className={`text-lg sm:text-2xl font-black mt-1 ${customer.outstanding_balance > 0 ? 'text-rose-600' : 'text-[#29213D]'}`}>
+            <p className={`text-lg sm:text-2xl font-black mt-1 ${customer.outstanding_balance > 0 ? 'text-[#C6A66B]' : 'text-emerald-700'}`}>
               ₹{customer.outstanding_balance}
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex space-x-2 pt-2 border-t border-[#DDD0FF]/50">
+        <div className="flex space-x-2 pt-3 border-t border-[#E5E7EB]">
           <button
             onClick={() => setShowPayModal(true)}
-            className="flex-1 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs sm:text-sm shadow-sm flex items-center justify-center space-x-1.5 transition-all active:scale-95"
+            className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-xs flex items-center justify-center space-x-1.5 transition-all"
           >
             <IndianRupee className="w-4 h-4" />
-            <span>{language === 'kn' ? 'ಪಾವತಿ ದಾಖಲಿಸಿ' : language === 'hi' ? 'भुगतान जोड़ें' : 'Log Payment'}</span>
+            <span>Record Payment</span>
           </button>
           <Link
             to={`/orders/new?customer_id=${customer.id}`}
-            className="flex-1 py-2.5 sm:py-3 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-2xl font-black text-xs sm:text-sm shadow-royal flex items-center justify-center space-x-1.5 transition-all active:scale-95"
+            className="flex-1 py-2.5 bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white rounded-xl font-bold text-xs shadow-xs flex items-center justify-center space-x-1.5 transition-all"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 text-[#C6A66B]" />
             <span>{t.createNewOrder}</span>
           </Link>
         </div>
       </div>
 
-      {/* Customer Measurements Profile Section */}
-      <div className="royal-card p-5 shadow-royal space-y-3.5">
-        <div className="flex items-center justify-between border-b border-[#DDD0FF]/50 pb-3">
-          <h3 className="font-black text-base text-[#29213D] flex items-center space-x-2">
-            <Ruler className="w-5 h-5 text-[#7653C9]" />
+      {/* Customer Measurements Profile Card */}
+      <div className="studio-card p-5 space-y-3">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+          <h3 className="font-black text-xs text-[#17243A] uppercase tracking-wider flex items-center space-x-2">
+            <Ruler className="w-4 h-4 text-[#C6A66B]" />
             <span>{t.measurementsTitle} ({measurements.length})</span>
           </h3>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMeasurement(null);
-              setShowMeasModal(true);
-            }}
-            className="px-3 py-1.5 rounded-xl bg-[#7653C9] hover:bg-[#603FA8] text-white text-xs font-bold shadow-sm transition-all flex items-center space-x-1"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{t.newMeasurement}</span>
-          </button>
+          <div className="flex items-center space-x-2">
+            <Link
+              to={`/measurements?customer_id=${customer.id}`}
+              className="text-xs font-bold text-[#17243A] hover:text-[#C6A66B] flex items-center space-x-1"
+            >
+              <span>Manage in Register</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {measurements.length === 0 ? (
-          <p className="text-xs sm:text-sm text-slate-400 py-3 text-center font-medium">
-            {language === 'kn' ? 'ಯಾವುದೇ ಅಳತೆಗಳು ದಾಖಲಾಗಿಲ್ಲ. ಮೇಲೆ ಹೊಸ ಅಳತೆ ಸೇರಿಸಿ.' : language === 'hi' ? 'कोई नाप सुरक्षित नहीं है।' : 'No measurements recorded. Tap Add Measurement above.'}
-          </p>
+          <div className="text-center py-6">
+            <p className="text-xs text-[#788394]">No measurements saved yet for this customer.</p>
+            <Link
+              to={`/measurements?customer_id=${customer.id}`}
+              className="inline-block mt-2 px-3 py-1.5 bg-[#17243A] text-[#E8D9B8] rounded-lg text-xs font-bold"
+            >
+              + Record Measurement
+            </Link>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {measurements.map((m) => {
-              let parsedValues: Record<string, any> = {};
+              let parsed: Record<string, string> = {};
               try {
-                parsedValues = JSON.parse(m.measurements_data);
-              } catch {}
+                parsed = typeof m.measurements_data === 'string' ? JSON.parse(m.measurements_data) : m.measurements_data || {};
+              } catch {
+                parsed = {};
+              }
 
               return (
-                <div
-                  key={m.id}
-                  className="p-3.5 rounded-2xl bg-[#F7F4FF] border border-[#DDD0FF] flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex justify-between items-start">
-                      <span className="font-black text-sm text-[#7653C9] uppercase">
-                        {m.garment_type} {m.title ? `— ${m.title}` : ''}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-[#DDD0FF]">
-                        {m.unit}
-                      </span>
-                    </div>
-
-                    {/* Preview key dimensions */}
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {Object.entries(parsedValues).slice(0, 5).map(([k, v]) => (
-                        <span key={k} className="text-[11px] font-bold bg-white px-2 py-0.5 rounded-lg border border-[#DDD0FF]/80 text-[#29213D]">
-                          {k}: {String(v)}
-                        </span>
-                      ))}
-                    </div>
-
-                    {m.notes && (
-                      <p className="text-[11px] text-slate-600 font-medium mt-2 italic">
-                        "{m.notes}"
-                      </p>
-                    )}
+                <div key={m.id} className="p-3 bg-[#F5F4F0] rounded-xl border border-[#E5E7EB] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-black text-xs text-[#17243A] uppercase">
+                      {m.garment_type}
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-white text-[#C6A66B] font-bold">
+                      {m.unit}
+                    </span>
                   </div>
 
-                  <div className="flex justify-between items-center mt-3 pt-2 border-t border-[#DDD0FF]/40">
-                    <span className="text-[10px] text-slate-400">
-                      {new Date(m.created_at).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveMeasurement(m);
-                        setShowMeasModal(true);
-                      }}
-                      className="text-xs font-bold text-[#7653C9] hover:underline"
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                    {Object.entries(parsed).slice(0, 4).map(([k, v]) => (
+                      <div key={k} className="truncate">
+                        <span className="text-[#788394] capitalize">{k}: </span>
+                        <strong className="text-[#17243A]">{v}{m.unit === 'cm' ? 'cm' : '"'}</strong>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-1 flex items-center justify-between text-[11px] border-t border-[#E5E7EB]">
+                    <span className="text-[#788394]">{new Date(m.created_at).toLocaleDateString()}</span>
+                    <Link
+                      to={`/orders/new?customer_id=${customer.id}&measurement_id=${m.id}`}
+                      className="font-bold text-[#C6A66B] hover:underline"
                     >
-                      {t.edit}
-                    </button>
+                      Use in Order →
+                    </Link>
                   </div>
                 </div>
               );
@@ -284,50 +271,47 @@ export const CustomerDetailPage: React.FC = () => {
         )}
       </div>
 
-      {/* Order History */}
-      <div className="space-y-3">
-        <h3 className="font-black text-base sm:text-lg text-[#29213D] flex items-center space-x-2">
-          <ShoppingBag className="w-5 h-5 text-[#7653C9]" />
-          <span>{language === 'kn' ? 'ಆರ್ಡರ್‌ಗಳ ಇತಿಹಾಸ' : language === 'hi' ? 'ऑर्डर इतिहास' : 'Order History'} ({orders.length})</span>
+      {/* Orders History List */}
+      <div className="studio-card p-5 space-y-3">
+        <h3 className="font-black text-xs text-[#17243A] uppercase tracking-wider flex items-center space-x-2 pb-3 border-b border-[#E5E7EB]">
+          <ShoppingBag className="w-4 h-4 text-[#C6A66B]" />
+          <span>Customer Orders History ({orders.length})</span>
         </h3>
 
         {orders.length === 0 ? (
-          <div className="royal-card p-6 text-center text-sm text-slate-400 font-medium">
-            {language === 'kn' ? 'ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಇಲ್ಲ' : language === 'hi' ? 'कोई ऑर्डर दर्ज नहीं' : 'No client orders found'}
-          </div>
+          <p className="text-xs text-[#788394] text-center py-6">No previous orders for this client.</p>
         ) : (
           <div className="space-y-2.5">
-            {orders.map((o) => {
-              const badge = getStatusBadge(o.status);
+            {orders.map((order) => {
+              const badge = getStatusBadge(order.status);
               return (
                 <Link
-                  key={o.id}
-                  to={`/orders/${o.id}`}
-                  className="block royal-card p-4 hover:border-[#7653C9]/40 shadow-sm transition-all"
+                  key={order.id}
+                  to={`/orders/${order.id}`}
+                  className="p-3 bg-[#F5F4F0] hover:bg-slate-200 rounded-xl border border-[#E5E7EB] flex items-center justify-between text-xs transition-colors block"
                 >
-                  <div className="flex justify-between items-start">
-                    <div className="min-w-0 pr-2">
-                      <p className="font-black text-sm sm:text-base text-[#29213D] truncate">
-                        {o.items.map((it) => `${it.garment_name} (${it.quantity})`).join(', ') || t.garments}
-                      </p>
-                      <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
-                        {t.date}: {new Date(o.order_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}
-                        {o.expected_delivery_date ? ` • ${t.deliveryDate}: ${new Date(o.expected_delivery_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}` : ''}
-                      </p>
+                  <div>
+                    <div className="flex items-center space-x-2">
+                      <span className="font-mono font-bold text-[#17243A]">#{order.id}</span>
+                      <span className={`text-[10px] font-bold px-2 py-0.2 rounded border ${badge.bg}`}>
+                        {badge.label}
+                      </span>
                     </div>
-                    <span className={`text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full border flex-shrink-0 ${badge.bg}`}>
-                      {badge.label}
+                    <span className="text-[11px] text-[#788394] mt-0.5 block">
+                      {order.items.map((i) => `${i.garment_name} x ${i.quantity}`).join(', ')}
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-[#DDD0FF]/40 text-xs">
-                    <span className="font-semibold text-slate-700">
-                      {t.totalAmount}: <strong className="font-black text-[#29213D]">₹{o.total_amount}</strong> | {t.advancePaid}:{' '}
-                      <span className="text-emerald-700 font-bold">₹{o.paid_amount}</span>
-                    </span>
-                    <span className={`font-black text-sm ${o.remaining_balance > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
-                      {t.balanceDue}: ₹{o.remaining_balance}
-                    </span>
+                  <div className="text-right flex items-center space-x-2">
+                    <div>
+                      <span className="font-black text-[#17243A] block">₹{order.total_amount}</span>
+                      {order.remaining_balance > 0 ? (
+                        <span className="text-[10px] text-[#C6A66B] font-bold block">Due: ₹{order.remaining_balance}</span>
+                      ) : (
+                        <span className="text-[10px] text-emerald-700 font-bold block">Paid</span>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
                   </div>
                 </Link>
               );
@@ -336,80 +320,46 @@ export const CustomerDetailPage: React.FC = () => {
         )}
       </div>
 
-      {/* Payment History */}
-      <div className="space-y-3">
-        <h3 className="font-black text-base sm:text-lg text-[#29213D] flex items-center space-x-2">
-          <Receipt className="w-5 h-5 text-emerald-600" />
-          <span>{language === 'kn' ? 'ಪಾವತಿಗಳ ಇತಿಹಾಸ' : language === 'hi' ? 'भुगतान इतिहास' : 'Payment History'} ({payments.length})</span>
-        </h3>
-
-        {payments.length === 0 ? (
-          <div className="royal-card p-6 text-center text-sm text-slate-400 font-medium">
-            {language === 'kn' ? 'ಯಾವುದೇ ಪಾವತಿ ದಾಖಲಾಗಿಲ್ಲ' : language === 'hi' ? 'कोई भुगतान दर्ज नहीं' : 'No payments recorded'}
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {payments.map((p) => (
-              <div
-                key={p.id}
-                className="royal-card p-3.5 flex justify-between items-center shadow-sm"
-              >
-                <div>
-                  <p className="font-bold text-xs sm:text-sm text-[#29213D]">
-                    {p.payment_method}
-                  </p>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    {new Date(p.payment_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')} • {p.notes || p.payment_type}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="font-black text-base sm:text-lg text-emerald-600">+₹{p.amount}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Quick Payment Modal */}
       {showPayModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#29213D]/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-royal-lg p-6 border border-emerald-200 space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="text-base sm:text-lg font-black text-[#29213D] flex items-center space-x-2">
-                <IndianRupee className="w-5 h-5 text-emerald-600" />
-                <span>{language === 'kn' ? 'ಪಾವತಿ ದಾಖಲಿಸಿ' : language === 'hi' ? 'भुगतान दर्ज करें' : 'Record Payment'} ({customer.name})</span>
-              </h3>
-              <button onClick={() => setShowPayModal(false)} className="p-1 rounded-full hover:bg-slate-100">
-                <X className="w-5 h-5 text-slate-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB] bg-[#F5F4F0]">
+              <span className="font-black text-sm text-[#17243A]">Record Payment from {customer.name}</span>
+              <button
+                type="button"
+                onClick={() => setShowPayModal(false)}
+                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {payError && (
-              <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl font-medium border border-red-200">
-                {payError}
-              </div>
-            )}
+            <form onSubmit={handleRecordPayment} className="p-5 space-y-4">
+              {payError && (
+                <div className="p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-200">
+                  {payError}
+                </div>
+              )}
 
-            <form onSubmit={handleRecordPayment} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'kn' ? 'ಸ್ವೀಕರಿಸಿದ ಮೊತ್ತ (₹)' : language === 'hi' ? 'प्राप्त राशि (₹)' : 'Amount Received (₹)'}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Payment Amount (₹) *
                 </label>
                 <input
                   type="number"
                   step="1"
-                  required
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
-                  placeholder="500"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-base font-bold text-[#29213D] focus:ring-2 focus:ring-emerald-500"
+                  required
+                  min="1"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-sm font-black text-[#17243A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'kn' ? 'ಪಾವತಿ ವಿಧಾನ' : language === 'hi' ? 'भुगतान विधि' : 'Payment Method'}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Payment Method
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['CASH', 'UPI', 'OTHER'] as const).map((method) => (
@@ -419,8 +369,8 @@ export const CustomerDetailPage: React.FC = () => {
                       onClick={() => setPayMethod(method)}
                       className={`py-2 text-xs font-bold rounded-xl border transition-all ${
                         payMethod === method
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                          : 'bg-[#F7F4FF] text-slate-600 border-[#DDD0FF]'
+                          ? 'bg-[#17243A] text-[#E8D9B8] border-[#C6A66B]'
+                          : 'bg-[#F5F4F0] text-[#202B3C] border-[#E5E7EB]'
                       }`}
                     >
                       {method}
@@ -430,15 +380,15 @@ export const CustomerDetailPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {language === 'kn' ? 'ವಿವರಣೆ / ಟಿಪ್ಪಣಿ' : language === 'hi' ? 'टिप्पणी' : 'Notes (Optional)'}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Notes
                 </label>
                 <input
                   type="text"
                   value={payNotes}
                   onChange={(e) => setPayNotes(e.target.value)}
-                  placeholder="e.g. PhonePe GPay / Cash counter"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-medium text-[#29213D] focus:ring-2 focus:ring-emerald-500"
+                  placeholder="e.g. Settlement receipt"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C]"
                 />
               </div>
 
@@ -453,7 +403,7 @@ export const CustomerDetailPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingPay}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-all"
                 >
                   {submittingPay ? t.loading : t.confirm}
                 </button>
@@ -462,16 +412,6 @@ export const CustomerDetailPage: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Measurement Modal */}
-      <MeasurementModal
-        isOpen={showMeasModal}
-        onClose={() => setShowMeasModal(false)}
-        customerId={customer.id}
-        customerName={customer.name}
-        initialMeasurement={activeMeasurement}
-        onSaved={() => loadData()}
-      />
 
     </div>
   );

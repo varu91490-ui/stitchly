@@ -24,6 +24,17 @@ def list_measurements(
         query = query.filter(Measurement.garment_type == garment_type.lower().strip())
     return query.order_by(Measurement.updated_at.desc()).all()
 
+@router.get("/customer/{customer_id}", response_model=List[MeasurementResponse])
+def get_measurements_by_customer(
+    customer_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return db.query(Measurement).filter(
+        Measurement.user_id == current_user.id,
+        Measurement.customer_id == customer_id
+    ).order_by(Measurement.updated_at.desc()).all()
+
 @router.post("", response_model=MeasurementResponse, status_code=status.HTTP_201_CREATED)
 def create_measurement(
     data: MeasurementCreate,

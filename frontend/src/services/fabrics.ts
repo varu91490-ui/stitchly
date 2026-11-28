@@ -21,4 +21,10 @@ export const fabricService = {
       body: JSON.stringify(data),
     });
   },
+
+  async deleteFabric(id: number): Promise<void> {
+    return request<void>(`/fabrics/${id}`, {
+      method: 'DELETE',
+    });
+  },
 };

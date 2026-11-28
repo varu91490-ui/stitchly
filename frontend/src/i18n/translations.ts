@@ -18,16 +18,27 @@ export interface Translations {
   navGallery: string;
   navFabrics: string;
   navAppointments: string;
+  navMeasurements: string;
   navInventory: string;
   navInsights: string;
   navPublicCatalog: string;
   navLogout: string;
+  navGroupBusiness: string;
+  navGroupStudio: string;
+  navGroupManagement: string;
+  navGroupSettings: string;
   
   // Auth
   authTitle: string;
   authSubtitle: string;
   username: string;
   password: string;
+  confirmPassword: string;
+  passwordMismatch: string;
+  signUpTitle: string;
+  signInTitle: string;
+  alreadyRegistered: string;
+  createNewAccount: string;
   shopName: string;
   phone: string;
   loginButton: string;
@@ -193,19 +204,38 @@ export interface Translations {
   trialFitting: string;
   measurementSession: string;
   deliveryPickup: string;
+  noAppointmentsFound: string;
   
   // Inventory
   inventoryTitle: string;
   addItem: string;
+  addInventoryItem: string;
   lowStockAlert: string;
+  lowStockAlerts: string;
   quantity: string;
   adjustStock: string;
   
-  // Public Catalogue
+  // Public Catalogue & Gallery & Fabrics Extras
   publicCatalogueTitle: string;
   exploreDesigns: string;
   browseFabrics: string;
   whatsappInquiry: string;
+  addNewFabric: string;
+  allFabrics: string;
+  searchFabrics: string;
+  noFabricsFound: string;
+  orderWithMaterial: string;
+  enquireAvailability: string;
+  addNewDesign: string;
+  allCategories: string;
+  categoryBlouse: string;
+  categoryNeck: string;
+  categorySleeve: string;
+  searchDesigns: string;
+  noDesignsFound: string;
+  viewProfile: string;
+  unitInches: string;
+  unitCm: string;
   
   // Common
   cancel: string;
@@ -238,15 +268,26 @@ export const translations: Record<Language, Translations> = {
     navGallery: "ವಿನ್ಯಾಸ ಗ್ಯಾಲರಿ",
     navFabrics: "ಫ್ಯಾಬ್ರಿಕ್ಸ್",
     navAppointments: "ಟ್ರಯಲ್ ಭೇಟಿಗಳು",
-    navInventory: "ದಾಸ್ತಾನು",
+    navMeasurements: "ಅಳತೆಗಳು ಮತ್ತು ಫಿಟ್ಟಿಂಗ್ಸ್",
+    navInventory: "ದಾಸ್ತಾನು (Inventory)",
     navInsights: "ಸ್ಮಾರ್ಟ್ ಒಳನೋಟಗಳು",
     navPublicCatalog: "ಗ್ರಾಹಕರ ಶೋಕೇಸ್",
     navLogout: "ಲಾಗ್‌ಔಟ್",
+    navGroupBusiness: "ವ್ಯಾಪಾರ (Business)",
+    navGroupStudio: "ಸ್ಟುಡಿಯೋ (Studio)",
+    navGroupManagement: "ನಿರ್ವಹಣೆ (Management)",
+    navGroupSettings: "ಖಾತೆ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್ಸ್",
     
     authTitle: "ಸ್ಟಿಚ್ಲೀ ಲಾಗಿನ್",
     authSubtitle: "ನಿಮ್ಮ ಬೊಟಿಕ್ ಹಾಗೂ ಟೈಲರಿಂಗ್ ವ್ಯಾಪಾರವನ್ನು ಸುಲಭವಾಗಿ ನಿರ್ವಹಿಸಿ",
     username: "ಬಳಕೆದಾರರ ಹೆಸರು (Username)",
     password: "ಪಾಸ್‌ವರ್ಡ್ (Password)",
+    confirmPassword: "ಪಾಸ್‌ವರ್ಡ್ ಪುನರಾವರ್ತಿಸಿ",
+    passwordMismatch: "ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ",
+    signUpTitle: "ಹೊಸ ಬೊಟಿಕ್ ಖಾತೆ ತೆರೆಯಿರಿ",
+    signInTitle: "ನಿಮ್ಮ ಖಾತೆಗೆ ಲಾಗಿನ್ ಆಗಿ",
+    alreadyRegistered: "ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಿದ್ದೀರಾ? ಲಾಗಿನ್ ಆಗಿ",
+    createNewAccount: "ಹೊಸ ಖಾತೆ ಬೇಕೇ? ಇಲ್ಲಿ ನೋಂದಾಯಿಸಿ",
     shopName: "ಟೈಲರಿಂಗ್ ಅಂಗಡಿ / ಬೊಟಿಕ್ ಹೆಸರು",
     phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
     loginButton: "ಲಾಗಿನ್ ಆಗಿ",
@@ -399,10 +440,13 @@ export const translations: Record<Language, Translations> = {
     trialFitting: "ಮೊದಲ ಟ್ರಯಲ್ ಫಿಟ್ಟಿಂಗ್",
     measurementSession: "ಅಳತೆ ಪಡೆಯುವಿಕೆ",
     deliveryPickup: "ಅಂತಿಮ ವಿತರಣೆ",
+    noAppointmentsFound: "ಯಾವುದೇ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
     
     inventoryTitle: "ಟೈಲರಿಂಗ್ ಸಾಮಗ್ರಿಗಳ ದಾಸ್ತಾನು",
     addItem: "ಹೊಸ ಸಾಮಗ್ರಿ ಸೇರಿಸಿ",
+    addInventoryItem: "ಹೊಸ ಸಾಮಗ್ರಿ ಸೇರಿಸಿ",
     lowStockAlert: "ಕಡಿಮೆ ದಾಸ್ತಾನು ಎಚ್ಚರಿಕೆ",
+    lowStockAlerts: "ಕಡಿಮೆ ದಾಸ್ತಾನು ಎಚ್ಚರಿಕೆಗಳು",
     quantity: "ಪ್ರಮಾಣ",
     adjustStock: "ದಾಸ್ತಾನು ಬದಲಿಸಿ",
     
@@ -410,6 +454,22 @@ export const translations: Record<Language, Translations> = {
     exploreDesigns: "ಹೊಸ ವಿನ್ಯಾಸಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
     browseFabrics: "ಫ್ಯಾಬ್ರಿಕ್ ಆಯ್ಕೆಗಳು",
     whatsappInquiry: "ವಾಟ್ಸಾಪ್ ವಿಚಾರಣೆ",
+    addNewFabric: "+ ಹೊಸ ಫ್ಯಾಬ್ರಿಕ್ ಸೇರಿಸಿ",
+    allFabrics: "ಎಲ್ಲಾ ಫ್ಯಾಬ್ರಿಕ್ಸ್",
+    searchFabrics: "ಫ್ಯಾಬ್ರಿಕ್ ಹುಡುಕಿ...",
+    noFabricsFound: "ಯಾವುದೇ ಫ್ಯಾಬ್ರಿಕ್ ಕಂಡುಬಂದಿಲ್ಲ",
+    orderWithMaterial: "ಈ ಮೆಟೀರಿಯಲ್‌ನೊಂದಿಗೆ ಆರ್ಡರ್ ಮಾಡಿ",
+    enquireAvailability: "ಲಭ್ಯತೆ ವಿಚಾರಿಸಿ (WhatsApp)",
+    addNewDesign: "+ ಹೊಸ ವಿನ್ಯಾಸ ಸೇರಿಸಿ",
+    allCategories: "ಎಲ್ಲಾ ವಿಭಾಗಗಳು",
+    categoryBlouse: "ಬ್ಲೌಸ್ ಮಾದರಿಗಳು",
+    categoryNeck: "ನೆಕ್ ವಿನ್ಯಾಸಗಳು",
+    categorySleeve: "ಸ್ಲೀವ್ ಶೈಲಿಗಳು",
+    searchDesigns: "ವಿನ್ಯಾಸ ಹುಡುಕಿ...",
+    noDesignsFound: "ಯಾವುದೇ ವಿನ್ಯಾಸ ಕಂಡುಬಂದಿಲ್ಲ",
+    viewProfile: "ಪ್ರೊಫೈಲ್ ವೀಕ್ಷಿಸಿ",
+    unitInches: "ಇಂಚು (Inches)",
+    unitCm: "ಸೆಂಟಿಮೀಟರ್ (cm)",
     
     cancel: "ರದ್ದುಮಾಡಿ",
     save: "ಉಳಿಸಿ",
@@ -439,16 +499,27 @@ export const translations: Record<Language, Translations> = {
     navVoiceAssistant: "Voice Assistant",
     navGallery: "Design Studio",
     navFabrics: "Fabrics",
-    navAppointments: "Fittings",
-    navInventory: "Inventory",
+    navAppointments: "Fittings & Trials",
+    navMeasurements: "Measurements & Fittings",
+    navInventory: "Inventory & Stock",
     navInsights: "Smart Insights",
     navPublicCatalog: "Client Showcase",
     navLogout: "Sign Out",
+    navGroupBusiness: "Business",
+    navGroupStudio: "Studio",
+    navGroupManagement: "Management",
+    navGroupSettings: "Settings & Profile",
     
     authTitle: "Welcome to Stitchly",
-    authSubtitle: "Commercial boutique management with real-time analytics & multilingual voice entry",
-    username: "Username / Email",
+    authSubtitle: "Commercial bespoke tailoring & boutique studio platform",
+    username: "Username / Mobile",
     password: "Password",
+    confirmPassword: "Confirm Password",
+    passwordMismatch: "Passwords do not match",
+    signUpTitle: "Register Your Boutique Studio",
+    signInTitle: "Sign In to Your Studio",
+    alreadyRegistered: "Already registered? Sign in here",
+    createNewAccount: "New boutique? Create your account",
     shopName: "Boutique / Studio Name",
     phone: "Mobile Phone Number",
     loginButton: "Sign In",
@@ -601,10 +672,13 @@ export const translations: Record<Language, Translations> = {
     trialFitting: "Bespoke Trial Fitting",
     measurementSession: "Measurement Consultation",
     deliveryPickup: "Client Handover / Pickup",
+    noAppointmentsFound: "No appointments scheduled",
     
     inventoryTitle: "Tailoring Haberdashery & Inventory",
     addItem: "Add Stock Item",
+    addInventoryItem: "Add Stock Item",
     lowStockAlert: "Low Stock Warning",
+    lowStockAlerts: "Low Stock Alerts",
     quantity: "Stock on Hand",
     adjustStock: "Adjust Quantity",
     
@@ -612,6 +686,22 @@ export const translations: Record<Language, Translations> = {
     exploreDesigns: "Browse Design Patterns",
     browseFabrics: "Explore Luxury Fabrics",
     whatsappInquiry: "Inquire via WhatsApp",
+    addNewFabric: "+ Add New Fabric",
+    allFabrics: "All Fabrics",
+    searchFabrics: "Search fabrics...",
+    noFabricsFound: "No fabrics found",
+    orderWithMaterial: "Order with this Material",
+    enquireAvailability: "Enquire Availability (WhatsApp)",
+    addNewDesign: "+ Add New Design",
+    allCategories: "All Categories",
+    categoryBlouse: "Blouse Patterns",
+    categoryNeck: "Neck Designs",
+    categorySleeve: "Sleeve Styles",
+    searchDesigns: "Search designs...",
+    noDesignsFound: "No designs found",
+    viewProfile: "View Profile",
+    unitInches: "Inches (in)",
+    unitCm: "Centimeters (cm)",
     
     cancel: "Cancel",
     save: "Save Changes",
@@ -642,15 +732,26 @@ export const translations: Record<Language, Translations> = {
     navGallery: "डिज़ाइन गैलरी",
     navFabrics: "फैब्रिक्स",
     navAppointments: "ट्रायल फिटिंग",
-    navInventory: "स्टॉक सामग्री",
+    navMeasurements: "नाप व फिटिंग्स (Measurements)",
+    navInventory: "स्टॉक सामग्री (Inventory)",
     navInsights: "स्मार्ट इंसाइट्स",
     navPublicCatalog: "ग्राहक शोकेस",
     navLogout: "लॉगआउट",
+    navGroupBusiness: "व्यापार (Business)",
+    navGroupStudio: "स्टूडियो (Studio)",
+    navGroupManagement: "प्रबंधन (Management)",
+    navGroupSettings: "सेटिंग्स व प्रोफ़ाइल",
     
     authTitle: "स्टिचली में स्वागत है",
     authSubtitle: "अपनी बुटीक और टेलरिंग का संपूर्ण प्रबंधन करें",
     username: "यूज़रनेम (Username)",
     password: "पासवर्ड (Password)",
+    confirmPassword: "पासवर्ड की पुष्टि करें",
+    passwordMismatch: "पासवर्ड मेल नहीं खा रहे हैं",
+    signUpTitle: "नई बुटीक का पंजीकरण करें",
+    signInTitle: "अपने खाते में साइन इन करें",
+    alreadyRegistered: "पहले से पंजीकृत हैं? साइन इन करें",
+    createNewAccount: "नया खाता चाहिए? यहाँ रजिस्टर करें",
     shopName: "बुटीक / टेलरिंग शॉप का नाम",
     phone: "मोबाइल नंबर",
     loginButton: "साइन इन करें",
@@ -803,10 +904,13 @@ export const translations: Record<Language, Translations> = {
     trialFitting: "ट्रायल फिटिंग",
     measurementSession: "नाप परामर्श",
     deliveryPickup: "डिलीवरी हैंडओवर",
+    noAppointmentsFound: "कोई अपॉइंटमेंट नहीं मिला",
     
     inventoryTitle: "सिलाई सामग्री व धागे",
     addItem: "नई सामग्री जोड़ें",
+    addInventoryItem: "नई सामग्री जोड़ें",
     lowStockAlert: "कम स्टॉक चेतावनी",
+    lowStockAlerts: "कम स्टॉक चेतावनी",
     quantity: "उपलब्ध मात्रा",
     adjustStock: "स्टॉक बदलें",
     
@@ -814,6 +918,22 @@ export const translations: Record<Language, Translations> = {
     exploreDesigns: "डिज़ाइन कैटलॉग देखें",
     browseFabrics: "शानदार फैब्रिक्स देखें",
     whatsappInquiry: "व्हाट्सएप पूछताछ",
+    addNewFabric: "+ नया कपड़ा जोड़ें",
+    allFabrics: "सभी कपड़े",
+    searchFabrics: "कपड़ा खोजें...",
+    noFabricsFound: "कोई कपड़ा नहीं मिला",
+    orderWithMaterial: "इस सामग्री के साथ ऑर्डर करें",
+    enquireAvailability: "उपलब्धता पूछें (WhatsApp)",
+    addNewDesign: "+ नया डिज़ाइन जोड़ें",
+    allCategories: "सभी श्रेणियां",
+    categoryBlouse: "ब्लाउज पैटर्न",
+    categoryNeck: "नेक डिज़ाइन",
+    categorySleeve: "स्लीव शैलियाँ",
+    searchDesigns: "डिज़ाइन खोजें...",
+    noDesignsFound: "कोई डिज़ाइन नहीं मिला",
+    viewProfile: "प्रोफाइल देखें",
+    unitInches: "इंच (Inches)",
+    unitCm: "सेंटीमीटर (cm)",
     
     cancel: "रद्द करें",
     save: "सुरक्षित करें",

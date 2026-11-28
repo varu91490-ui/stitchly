@@ -8,10 +8,18 @@ export const galleryService = {
     return request<DesignGalleryItem[]>(`/gallery?${params.toString()}`);
   },
 
+  async list(category?: string): Promise<DesignGalleryItem[]> {
+    return this.getDesigns(category);
+  },
+
   async createDesign(data: Partial<DesignGalleryItem>): Promise<DesignGalleryItem> {
     return request<DesignGalleryItem>('/gallery', {
       method: 'POST',
       body: JSON.stringify(data),
     });
+  },
+
+  async create(data: Partial<DesignGalleryItem>): Promise<DesignGalleryItem> {
+    return this.createDesign(data);
   },
 };

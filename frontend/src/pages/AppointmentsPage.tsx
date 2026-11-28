@@ -12,7 +12,8 @@ import {
   User,
   Scissors,
   Truck,
-  Sparkles
+  Sparkles,
+  Phone
 } from 'lucide-react';
 
 export const AppointmentsPage: React.FC = () => {
@@ -72,185 +73,224 @@ export const AppointmentsPage: React.FC = () => {
       setNotes('');
       loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to book appointment');
+      setError(err.message || 'Failed to schedule appointment');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleUpdateStatus = async (id: number, status: string) => {
+  const handleStatusChange = async (id: number, newStatus: string) => {
     try {
-      await appointmentService.updateAppointment(id, { status });
+      await appointmentService.updateAppointment(id, { status: newStatus });
       loadData();
     } catch (err) {
       console.error(err);
     }
   };
 
+  const getStatusBadge = (status: string) => {
+    const s = status.toUpperCase();
+    if (s === 'COMPLETED') {
+      return { label: 'Completed', bg: 'bg-emerald-50 text-emerald-800 border-emerald-300' };
+    }
+    if (s === 'CANCELLED') {
+      return { label: 'Cancelled', bg: 'bg-rose-50 text-rose-700 border-rose-200' };
+    }
+    return { label: 'Scheduled', bg: 'bg-amber-50 text-amber-900 border-amber-300' };
+  };
+
+  const getTypeIcon = (type: string) => {
+    if (type.includes('TRIAL')) return <Scissors className="w-4 h-4 text-[#C6A66B]" />;
+    if (type.includes('DELIVERY')) return <Truck className="w-4 h-4 text-emerald-600" />;
+    return <Calendar className="w-4 h-4 text-[#17243A]" />;
+  };
+
   return (
-    <div className="space-y-4 animate-fadeIn">
+    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl mx-auto">
       
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
-            <Calendar className="w-6 h-6 text-[#7653C9]" />
+          <h2 className="text-xl sm:text-2xl font-black text-[#17243A] flex items-center space-x-2">
+            <Calendar className="w-6 h-6 text-[#C6A66B]" />
             <span>{t.appointmentsTitle}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-semibold">{t.appTagline}</p>
+          <p className="text-xs text-[#788394] font-medium mt-0.5">
+            {language === 'kn'
+              ? 'ಗ್ರಾಹಕರ ಟ್ರಯಲ್ ಫಿಟ್ಟಿಂಗ್ ಹಾಗೂ ಮಾದರಿ ಪರೀಕ್ಷೆಯ ಭೇಟಿಗಳ ವೇಳಾಪಟ್ಟಿ'
+              : 'Trial fittings, bespoke consultations, and pickup appointment calendar'}
+          </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setShowModal(true)}
-          className="px-4 py-2.5 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-2xl font-black text-xs sm:text-sm shadow-royal flex items-center space-x-1.5 transition-all active:scale-95"
+          className="flex items-center space-x-1.5 px-3.5 py-2 bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white rounded-xl text-xs font-bold shadow-sm transition-all border border-[#C6A66B]/30 self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 text-[#C6A66B]" />
           <span>{t.bookAppointment}</span>
         </button>
       </div>
 
       {/* Appointments List */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>
+        <div className="py-20 text-center text-[#788394] font-bold text-sm">
+          {t.loading}
+        </div>
       ) : appointments.length === 0 ? (
-        <div className="royal-card p-8 text-center shadow-royal space-y-3">
-          <p className="text-slate-500 font-bold">No appointments scheduled.</p>
-          <button
-            onClick={() => setShowModal(true)}
-            className="px-4 py-2 bg-[#7653C9] text-white rounded-xl text-xs font-bold inline-flex items-center space-x-1"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{t.bookAppointment}</span>
-          </button>
+        <div className="py-20 text-center studio-card p-8">
+          <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-bold text-[#202B3C]">{t.noAppointmentsFound}</p>
+          <p className="text-xs text-[#788394] mt-1">Book a new trial fitting appointment with a client.</p>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {appointments.map((a) => (
-            <div
-              key={a.id}
-              className="royal-card p-4 hover:border-[#7653C9]/40 shadow-royal transition-all flex flex-col sm:flex-row justify-between sm:items-center gap-2"
-            >
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className="font-black text-base text-[#29213D]">{a.customer_name}</h3>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DDD0FF]/40 text-[#7653C9] border border-[#DDD0FF]">
-                    {a.appointment_type.replace('_', ' ')}
-                  </span>
+        <div className="space-y-3.5">
+          {appointments.map((appt) => {
+            const badge = getStatusBadge(appt.status);
+            return (
+              <div
+                key={appt.id}
+                className="studio-card p-4 sm:p-5 hover:shadow-studio transition-all border border-[#E5E7EB] hover:border-[#C6A66B]/50 flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center space-x-2">
+                    <span className="p-1.5 rounded-lg bg-[#FAF5EA] border border-[#C6A66B]/30">
+                      {getTypeIcon(appt.appointment_type)}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#17243A]">
+                      {appt.appointment_type.replace('_', ' ')}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.2 rounded border ${badge.bg}`}>
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="font-extrabold text-sm text-[#17243A]">
+                      {appt.customer_name || 'Boutique Client'}
+                    </h3>
+                    <p className="text-xs text-[#788394] flex items-center space-x-2 mt-0.5">
+                      <Clock className="w-3.5 h-3.5 text-[#C6A66B]" />
+                      <span>{new Date(appt.scheduled_at).toLocaleString()}</span>
+                    </p>
+                  </div>
+
+                  {appt.notes && (
+                    <p className="text-xs text-slate-500 italic">
+                      Notes: {appt.notes}
+                    </p>
+                  )}
                 </div>
 
-                <div className="flex items-center space-x-3 text-xs text-slate-500 mt-1">
-                  <span className="flex items-center space-x-1 font-semibold text-[#7653C9]">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>{new Date(a.scheduled_at).toLocaleString(language === 'kn' ? 'kn-IN' : 'en-IN')}</span>
-                  </span>
-                  {a.notes && <span className="italic truncate max-w-xs">"{a.notes}"</span>}
+                {/* Status Switchers */}
+                <div className="flex items-center space-x-2 pt-2 md:pt-0 border-t md:border-t-0 border-[#E5E7EB]">
+                  {appt.status !== 'COMPLETED' && (
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(appt.id, 'COMPLETED')}
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center space-x-1"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Mark Completed</span>
+                    </button>
+                  )}
+
+                  {appt.status !== 'CANCELLED' && appt.status !== 'COMPLETED' && (
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(appt.id, 'CANCELLED')}
+                      className="px-3 py-1.5 bg-[#F5F4F0] hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-xl text-xs font-bold border border-[#E5E7EB]"
+                    >
+                      Cancel
+                    </button>
+                  )}
                 </div>
               </div>
-
-              <div className="flex items-center space-x-2">
-                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                  a.status === 'COMPLETED'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : a.status === 'CANCELLED'
-                    ? 'bg-slate-100 text-slate-600'
-                    : 'bg-amber-100 text-amber-900'
-                }`}>
-                  {a.status}
-                </span>
-
-                {a.status !== 'COMPLETED' && a.status !== 'CANCELLED' && (
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateStatus(a.id, 'COMPLETED')}
-                    className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
-                    title="Mark Completed"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* Booking Modal */}
+      {/* Book Appointment Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#29213D]/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-royal-lg p-6 border border-[#DDD0FF] space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="text-base sm:text-lg font-black text-[#29213D] flex items-center space-x-2">
-                <Calendar className="w-5 h-5 text-[#7653C9]" />
-                <span>{t.bookAppointment}</span>
-              </h3>
-              <button onClick={() => setShowModal(false)} className="p-1 rounded-full hover:bg-slate-100">
-                <X className="w-5 h-5 text-slate-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB] bg-[#F5F4F0]">
+              <span className="font-extrabold text-sm text-[#17243A]">{t.bookAppointment}</span>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {error && (
-              <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl font-medium border border-red-200">
-                {error}
-              </div>
-            )}
+            <form onSubmit={handleCreateAppointment} className="p-5 space-y-4">
+              {error && (
+                <div className="p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-200">
+                  {error}
+                </div>
+              )}
 
-            <form onSubmit={handleCreateAppointment} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
-                  {t.customerName} *
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Customer *
                 </label>
                 <select
-                  required
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  required
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#202B3C]"
                 >
-                  <option value="">-- Select Client --</option>
+                  <option value="">-- Select Customer --</option>
                   {customers.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name} {c.phone ? `(${c.phone})` : ''}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.name} {c.phone ? `(${c.phone})` : ''}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
-                  {t.appointmentType}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Appointment Type *
                 </label>
                 <select
                   value={apptType}
                   onChange={(e) => setApptType(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#202B3C]"
                 >
-                  <option value="TRIAL_FITTING">{t.trialFitting}</option>
-                  <option value="MEASUREMENT">{t.measurementSession}</option>
-                  <option value="DELIVERY">{t.deliveryPickup}</option>
-                  <option value="CONSULTATION">Bridal Styling Consultation</option>
+                  <option value="TRIAL_FITTING">Trial Fitting (ಟ್ರಯಲ್ ಫಿಟ್ಟಿಂಗ್)</option>
+                  <option value="MEASUREMENT">Body Measurement (ಅಳತೆ ಪಡೆಯುವುದು)</option>
+                  <option value="CONSULTATION">Design Consultation (ವಿನ್ಯಾಸ ಸಮಾಲೋಚನೆ)</option>
+                  <option value="DELIVERY">Final Pickup / Delivery (ವಸ್ತ್ರ ವಿತರಣೆ)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
-                  {t.scheduledDate} *
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Date & Time *
                 </label>
                 <input
                   type="datetime-local"
-                  required
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  required
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#17243A]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
-                  Notes
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Notes / Special Instructions
                 </label>
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Try with wedding silk saree drape"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-medium text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  placeholder="e.g. Bring bridal footwear for hemline test"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C]"
                 />
               </div>
 
@@ -265,7 +305,7 @@ export const AppointmentsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-2.5 rounded-xl bg-[#7653C9] hover:bg-[#603FA8] text-white text-xs font-black shadow-royal transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white text-xs font-black shadow-sm transition-all"
                 >
                   {submitting ? t.loading : t.confirm}
                 </button>

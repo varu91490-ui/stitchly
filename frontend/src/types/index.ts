@@ -105,6 +105,8 @@ export interface DashboardSummary {
   today_net_cash: number;
   month_received: number;
   month_expenses: number;
+  today_collected?: number;
+  active_orders?: number;
 }
 
 export interface DailyReport {
@@ -116,17 +118,22 @@ export interface DailyReport {
   outstanding_balance_created: number;
   orders_delivered_count: number;
   net_cash_movement: number;
+  date?: string;
+  net_cash?: number;
+  total_received?: number;
 }
 
 export interface MonthlyReport {
   year: number;
   month: number;
-  total_orders: number;
-  total_revenue: number;
-  total_collected: number;
+  total_orders?: number;
+  total_revenue?: number;
+  total_collected?: number;
   total_expenses: number;
   net_profit: number;
-  outstanding_balance: number;
+  outstanding_balance?: number;
+  total_income?: number;
+  total_orders_count?: number;
 }
 
 export interface MatchedCustomer {
@@ -237,19 +244,30 @@ export interface InventoryItem {
 
 export interface SmartInsights {
   shop_name: string;
+  period?: string;
   historical_metrics: {
-    total_orders_lifetime: number;
+    total_orders: number;
     completed_deliveries: number;
-    total_revenue_booked: number;
+    pending_orders: number;
+    total_order_value: number;
     actual_cash_collected: number;
-    actual_expenses: number;
-    net_historical_profit: number;
+    outstanding_payments: number;
+    total_expenses: number;
+    estimated_profit: number;
     average_ticket_size: number;
+    upcoming_deliveries?: number;
+    overdue_orders?: number;
+    total_customers?: number;
+    repeat_customers?: number;
     customer_retention_rate_pct: number;
+    order_status_distribution?: Record<string, number>;
     top_profitable_garments: Array<{ name: string; count: number; revenue: number }>;
+    popular_designs?: Array<{ name: string; count: number }>;
+    popular_fabrics?: Array<{ name: string; count: number }>;
   };
   predictive_forecasts: {
     is_algorithmic_projection: boolean;
+    disclaimer?: string;
     confidence_level: string;
     active_orders_in_production: number;
     active_garments_in_queue: number;

@@ -12,7 +12,8 @@ import {
   ArrowRight,
   X,
   MapPin,
-  Sparkles
+  Sparkles,
+  Ruler
 } from 'lucide-react';
 
 export const CustomersPage: React.FC = () => {
@@ -70,106 +71,117 @@ export const CustomersPage: React.FC = () => {
       setNewNotes('');
       fetchCustomers(searchQuery);
     } catch (err: any) {
-      setError(err.message || 'ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+      setError(err.message || 'Failed to add customer');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-4 animate-fadeIn">
+    <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Header and Add Button */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
-            <Users className="w-6 h-6 text-[#7653C9]" />
+          <h2 className="text-xl sm:text-2xl font-black text-[#17243A] flex items-center space-x-2">
+            <Users className="w-6 h-6 text-[#C6A66B]" />
             <span>{t.customersTitle}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-semibold">
-            {customers.length} {language === 'kn' ? 'ಗ್ರಾಹಕರು' : language === 'hi' ? 'ग्राहक' : 'clients'}
+          <p className="text-xs text-[#788394] font-medium mt-0.5">
+            {customers.length} {language === 'kn' ? 'ಗ್ರಾಹಕರು ದಾಖಲಾಗಿದ್ದಾರೆ' : 'registered studio clients'}
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2.5 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-2xl font-black text-xs sm:text-sm shadow-royal flex items-center space-x-1.5 transition-all active:scale-95"
+          className="flex items-center space-x-1.5 px-3.5 py-2 bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white rounded-xl text-xs font-bold shadow-sm transition-all border border-[#C6A66B]/30 self-start sm:self-auto"
         >
-          <UserPlus className="w-4 h-4" />
+          <UserPlus className="w-4 h-4 text-[#C6A66B]" />
           <span>{t.addNewCustomer}</span>
         </button>
       </div>
 
       {/* Search Input */}
-      <div className="relative">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={t.searchCustomersPlaceholder}
-          className="w-full pl-11 pr-4 py-3 bg-white border border-[#DDD0FF] rounded-2xl text-sm font-semibold text-[#29213D] focus:outline-none focus:ring-2 focus:ring-[#7653C9] shadow-sm"
-        />
-        <Search className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+      <div className="studio-card p-3 sm:p-4">
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#788394] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t.searchCustomersPlaceholder}
+            className="w-full pl-10 pr-4 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
+          />
+        </div>
       </div>
 
-      {/* Customer List Cards */}
+      {/* Customer Grid */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>
+        <div className="py-20 text-center text-[#788394] font-bold text-sm">
+          {t.loading}
+        </div>
       ) : customers.length === 0 ? (
-        <div className="royal-card p-8 text-center shadow-royal space-y-3">
-          <p className="text-slate-500 font-bold">{t.noCustomersFound}</p>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 bg-[#7653C9] text-white rounded-xl text-xs font-bold inline-flex items-center space-x-1"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>{t.addNewCustomer}</span>
-          </button>
+        <div className="py-20 text-center studio-card p-8">
+          <Users className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-bold text-[#202B3C]">{t.noCustomersFound}</p>
+          <p className="text-xs text-[#788394] mt-1">Add a new client to get started.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {customers.map((c) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {customers.map((customer) => (
             <Link
-              key={c.id}
-              to={`/customers/${c.id}`}
-              className="royal-card p-4 hover:border-[#7653C9]/40 shadow-royal transition-all flex flex-col justify-between"
+              key={customer.id}
+              to={`/customers/${customer.id}`}
+              className="studio-card p-4 sm:p-5 hover:shadow-studio transition-all group flex flex-col justify-between border border-[#E5E7EB] hover:border-[#C6A66B]/50 block"
             >
-              <div>
-                <div className="flex justify-between items-start">
-                  <div className="min-w-0 pr-2">
-                    <h3 className="font-black text-base text-[#29213D] truncate">{c.name}</h3>
-                    <div className="flex flex-col space-y-0.5 mt-1">
-                      {c.phone && (
-                        <p className="text-xs text-slate-500 font-medium flex items-center space-x-1">
-                          <Phone className="w-3.5 h-3.5 text-[#7653C9]" />
-                          <span>{c.phone}</span>
-                        </p>
-                      )}
-                      {c.address && (
-                        <p className="text-xs text-slate-500 font-medium flex items-center space-x-1 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#7653C9] flex-shrink-0" />
-                          <span className="truncate">{c.address}</span>
-                        </p>
-                      )}
+              <div className="space-y-2">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#17243A] text-[#C6A66B] flex items-center justify-center font-black text-sm flex-shrink-0">
+                      {customer.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-extrabold text-sm text-[#17243A] group-hover:text-[#C6A66B] transition-colors truncate">
+                        {customer.name}
+                      </h3>
+                      <div className="flex items-center space-x-1 text-xs text-[#788394] font-medium mt-0.5">
+                        <Phone className="w-3 h-3 text-slate-400" />
+                        <span>{customer.phone || 'No phone'}</span>
+                      </div>
                     </div>
                   </div>
-
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DDD0FF]/40 text-[#7653C9] border border-[#DDD0FF] flex-shrink-0">
-                    {c.orders_count} {language === 'kn' ? 'ಆರ್ಡರ್‌ಗಳು' : language === 'hi' ? 'ऑर्डर' : 'orders'}
-                  </span>
                 </div>
+
+                {customer.address && (
+                  <div className="flex items-center space-x-1.5 text-xs text-[#788394] pl-1">
+                    <MapPin className="w-3 h-3 text-[#C6A66B] flex-shrink-0" />
+                    <span className="truncate">{customer.address}</span>
+                  </div>
+                )}
               </div>
 
-              <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-[#DDD0FF]/40 text-xs">
+              {/* Balances & Orders Summary */}
+              <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-[11px] text-slate-400 block">{t.balanceDue}</span>
-                  <span className={`font-black text-sm ${c.outstanding_balance > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
-                    ₹{c.outstanding_balance}
+                  <span className="text-[10px] text-[#788394] font-bold uppercase block">
+                    {customer.orders_count || 0} Orders
+                  </span>
+                  <span className="font-bold text-[#17243A]">
+                    ₹{customer.total_order_value || 0}
                   </span>
                 </div>
-                <div className="flex items-center text-xs font-bold text-[#7653C9]">
-                  <span>{language === 'kn' ? 'ವಿವರ' : language === 'hi' ? 'विवरण' : 'Details'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
+
+                <div className="text-right flex items-center space-x-2">
+                  <div>
+                    <span className="text-[10px] text-[#788394] font-bold uppercase block">
+                      Balance
+                    </span>
+                    <span className={`font-black ${customer.outstanding_balance > 0 ? 'text-[#C6A66B]' : 'text-emerald-700'}`}>
+                      {customer.outstanding_balance > 0 ? `₹${customer.outstanding_balance}` : 'Clear'}
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#17243A] group-hover:translate-x-0.5 transition-all" />
                 </div>
               </div>
             </Link>
@@ -179,75 +191,76 @@ export const CustomersPage: React.FC = () => {
 
       {/* Add Customer Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#29213D]/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-royal-lg p-6 border border-[#DDD0FF] space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="text-base sm:text-lg font-black text-[#29213D] flex items-center space-x-2">
-                <UserPlus className="w-5 h-5 text-[#7653C9]" />
-                <span>{t.addNewCustomer}</span>
-              </h3>
-              <button onClick={() => setShowAddModal(false)} className="p-1 rounded-full hover:bg-slate-100">
-                <X className="w-5 h-5 text-slate-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB] bg-[#F5F4F0]">
+              <span className="font-extrabold text-sm text-[#17243A]">{t.addNewCustomer}</span>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {error && (
-              <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl font-medium border border-red-200">
-                {error}
-              </div>
-            )}
+            <form onSubmit={handleCreateCustomer} className="p-5 space-y-4">
+              {error && (
+                <div className="p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-200">
+                  {error}
+                </div>
+              )}
 
-            <form onSubmit={handleCreateCustomer} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
                   {t.customerName} *
                 </label>
                 <input
                   type="text"
-                  required
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
+                  required
                   placeholder="e.g. Priyanka Hegde"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
                   {t.customerPhone}
                 </label>
                 <input
                   type="tel"
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="9876543210"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  placeholder="e.g. 9876543210"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
                   {t.customerAddress}
                 </label>
                 <input
                   type="text"
                   value={newAddress}
                   onChange={(e) => setNewAddress(e.target.value)}
-                  placeholder="e.g. 4th Block, Jayanagar, Bengaluru"
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-sm font-semibold text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  placeholder="e.g. Malleshwaram, Bengaluru"
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#29213D] mb-1">
-                  {t.specialInstructions}
+                <label className="block text-xs font-bold text-[#202B3C] mb-1">
+                  Notes
                 </label>
                 <textarea
-                  rows={2}
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
-                  placeholder="Special preferences or notes..."
-                  className="w-full px-3 py-2 bg-[#F7F4FF] border border-[#DDD0FF] rounded-xl text-xs font-medium text-[#29213D] focus:ring-2 focus:ring-[#7653C9]"
+                  rows={2}
+                  placeholder="Fit preferences, preferred delivery timings..."
+                  className="w-full px-3 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
                 />
               </div>
 
@@ -262,9 +275,9 @@ export const CustomersPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-2.5 rounded-xl bg-[#7653C9] hover:bg-[#603FA8] text-white text-xs font-black shadow-royal transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white text-xs font-black shadow-sm transition-all"
                 >
-                  {submitting ? t.loading : t.save}
+                  {submitting ? t.loading : t.confirm}
                 </button>
               </div>
             </form>

@@ -53,182 +53,147 @@ export const ReportsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 animate-fadeIn max-w-2xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-300 max-w-2xl mx-auto">
       
       {/* Title & Print Action */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
-            <BarChart3 className="w-6 h-6 text-[#7653C9]" />
+          <h2 className="text-xl sm:text-2xl font-black text-[#17243A] flex items-center space-x-2">
+            <BarChart3 className="w-6 h-6 text-[#C6A66B]" />
             <span>{t.navReports}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-semibold">{t.appTagline}</p>
+          <p className="text-xs text-[#788394] font-medium mt-0.5">
+            {language === 'kn' ? 'ದೈನಂದಿನ ಹಾಗೂ ಮಾಸಿಕ ಲೆಕ್ಕಪತ್ರ ವರದಿಗಳು' : 'Daily cash ledger & monthly balance sheet'}
+          </p>
         </div>
 
         <button
           onClick={handlePrint}
-          className="px-3.5 py-2 bg-white hover:bg-[#F7F4FF] text-[#29213D] rounded-2xl border border-[#DDD0FF] font-bold text-xs flex items-center space-x-1.5 transition-colors shadow-sm active:scale-95"
+          className="p-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#17243A] border border-[#E5E7EB] shadow-xs transition-colors flex items-center space-x-1 text-xs font-bold"
         >
-          <Printer className="w-4 h-4 text-[#7653C9]" />
-          <span>Print / PDF</span>
+          <Printer className="w-4 h-4 text-[#C6A66B]" />
+          <span className="hidden sm:inline">Print</span>
         </button>
       </div>
 
-      {/* Mode Switcher */}
-      <div className="flex bg-[#F7F4FF] p-1 rounded-2xl border border-[#DDD0FF]">
-        <button
-          onClick={() => setViewMode('DAILY')}
-          className={`flex-1 py-2 rounded-xl font-black text-xs sm:text-sm transition-all ${
-            viewMode === 'DAILY' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-600 hover:text-[#29213D]'
-          }`}
-        >
-          {language === 'kn' ? 'ದೈನಂದಿನ ವರದಿ (Daily)' : language === 'hi' ? 'दैनिक रिपोर्ट (Daily)' : 'Daily Ledger'}
-        </button>
-        <button
-          onClick={() => setViewMode('MONTHLY')}
-          className={`flex-1 py-2 rounded-xl font-black text-xs sm:text-sm transition-all ${
-            viewMode === 'MONTHLY' ? 'bg-[#7653C9] text-white shadow-sm' : 'text-slate-600 hover:text-[#29213D]'
-          }`}
-        >
-          {language === 'kn' ? 'ಮಾಸಿಕ ವರದಿ (Monthly)' : language === 'hi' ? 'मासिक रिपोर्ट (Monthly)' : 'Monthly Summary'}
-        </button>
-      </div>
+      {/* Switcher & Date Controls */}
+      <div className="studio-card p-4 space-y-3">
+        <div className="flex p-1 bg-[#F5F4F0] rounded-xl border border-[#E5E7EB]">
+          <button
+            onClick={() => setViewMode('DAILY')}
+            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
+              viewMode === 'DAILY' ? 'bg-white text-[#17243A] shadow-xs' : 'text-[#788394]'
+            }`}
+          >
+            {language === 'kn' ? 'ದೈನಂದಿನ ಖಾತೆ (Daily)' : 'Daily Ledger'}
+          </button>
+          <button
+            onClick={() => setViewMode('MONTHLY')}
+            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
+              viewMode === 'MONTHLY' ? 'bg-white text-[#17243A] shadow-xs' : 'text-[#788394]'
+            }`}
+          >
+            {language === 'kn' ? 'ಮಾಸಿಕ ಲೆಕ್ಕ (Monthly)' : 'Monthly Summary'}
+          </button>
+        </div>
 
-      {/* Date Pickers */}
-      <div className="royal-card p-4 shadow-royal flex items-center justify-between">
-        <span className="text-xs font-bold text-[#29213D] flex items-center space-x-1.5">
-          <Calendar className="w-4 h-4 text-[#7653C9]" />
-          <span>{t.date}:</span>
-        </span>
-        {viewMode === 'DAILY' ? (
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="border border-[#DDD0FF] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold bg-[#F7F4FF] focus:outline-none focus:ring-2 focus:ring-[#7653C9] text-[#29213D]"
-          />
-        ) : (
-          <div className="flex space-x-2">
-            <select
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
-              className="border border-[#DDD0FF] rounded-xl px-2 py-1.5 text-xs sm:text-sm font-semibold bg-[#F7F4FF] text-[#29213D]"
-            >
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
-                <option key={m} value={m}>
-                  {new Date(2026, m - 1, 1).toLocaleString(language === 'kn' ? 'kn-IN' : 'en-US', { month: 'short' })}
-                </option>
-              ))}
-            </select>
+        {/* Date / Month Picker */}
+        <div className="flex items-center justify-center pt-1">
+          {viewMode === 'DAILY' ? (
             <input
-              type="number"
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-              className="w-20 border border-[#DDD0FF] rounded-xl px-2 py-1.5 text-xs sm:text-sm font-semibold bg-[#F7F4FF] text-[#29213D]"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="px-3.5 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#17243A] focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
             />
-          </div>
-        )}
+          ) : (
+            <div className="flex space-x-2">
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
+                className="px-3.5 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#17243A]"
+              >
+                {Array.from({ length: 12 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {new Date(2000, i).toLocaleString('default', { month: 'long' })}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                className="px-3.5 py-2 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-bold text-[#17243A]"
+              >
+                {[2024, 2025, 2026, 2027].map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Report Content */}
+      {/* Loading state */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>
-      ) : viewMode === 'DAILY' && dailyReport ? (
-        <div className="space-y-4">
-          
-          {/* Daily Net Card */}
-          <div className="royal-card p-5 shadow-royal bg-gradient-to-br from-[#F7F4FF] via-white to-white border-[#DDD0FF]">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
-              {t.todayNetCash}
-            </span>
-            <div className="flex justify-between items-end mt-1">
-              <span className={`text-3xl font-black ${dailyReport.net_cash_movement >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                ₹{dailyReport.net_cash_movement.toLocaleString('en-IN')}
-              </span>
-              <span className="text-xs font-semibold text-slate-500">
-                {dailyReport.report_date}
-              </span>
-            </div>
-          </div>
-
-          {/* Daily Metrics Breakdown */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="royal-card p-4 shadow-sm border-emerald-200">
-              <span className="text-[11px] font-bold text-slate-500 block">{t.todayReceived}</span>
-              <span className="text-xl font-black text-emerald-700 mt-1 block">
-                ₹{dailyReport.total_payments_collected}
-              </span>
-            </div>
-            <div className="royal-card p-4 shadow-sm border-rose-200">
-              <span className="text-[11px] font-bold text-slate-500 block">{t.todayExpenses}</span>
-              <span className="text-xl font-black text-rose-600 mt-1 block">
-                ₹{dailyReport.total_expenses}
-              </span>
-            </div>
-            <div className="royal-card p-4 shadow-sm border-[#DDD0FF]">
-              <span className="text-[11px] font-bold text-slate-500 block">{language === 'kn' ? 'ಹೊಸ ವ್ಯಾಪಾರ' : 'New Bookings'}</span>
-              <span className="text-xl font-black text-[#29213D] mt-1 block">
-                ₹{dailyReport.total_order_value} ({dailyReport.total_orders_created} {language === 'kn' ? 'ಆರ್ಡರ್' : 'orders'})
-              </span>
-            </div>
-            <div className="royal-card p-4 shadow-sm border-purple-200">
-              <span className="text-[11px] font-bold text-slate-500 block">{t.statusDelivered}</span>
-              <span className="text-xl font-black text-purple-700 mt-1 block">
-                {dailyReport.orders_delivered_count}
-              </span>
-            </div>
-          </div>
-
-        </div>
-      ) : viewMode === 'MONTHLY' && monthlyReport ? (
-        <div className="space-y-4">
-          
-          {/* Monthly Net Profit */}
-          <div className="royal-card p-5 shadow-royal bg-gradient-to-br from-[#F7F4FF] via-white to-white border-[#DDD0FF]">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
-              {language === 'kn' ? 'ತಿಂಗಳ ನಿವ್ವಳ ಲಾಭ' : language === 'hi' ? 'मासिक शुद्ध लाभ' : 'Monthly Net Profit'}
-            </span>
-            <div className="flex justify-between items-end mt-1">
-              <span className={`text-3xl font-black ${monthlyReport.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                ₹{monthlyReport.net_profit.toLocaleString('en-IN')}
-              </span>
-              <span className="text-xs font-semibold text-slate-500">
-                {monthlyReport.month} / {monthlyReport.year}
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="royal-card p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 block">{language === 'kn' ? 'ಒಟ್ಟು ವಸೂಲಿ' : 'Total Collected'}</span>
-              <span className="text-xl font-black text-emerald-700 mt-1 block">
-                ₹{monthlyReport.total_collected}
-              </span>
-            </div>
-            <div className="royal-card p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 block">{language === 'kn' ? 'ಒಟ್ಟು ಖರ್ಚು' : 'Total Expenses'}</span>
-              <span className="text-xl font-black text-rose-600 mt-1 block">
-                ₹{monthlyReport.total_expenses}
-              </span>
-            </div>
-            <div className="royal-card p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 block">{language === 'kn' ? 'ಒಟ್ಟು ಆರ್ಡರ್‌ಗಳು' : 'Total Orders'}</span>
-              <span className="text-xl font-black text-[#29213D] mt-1 block">
-                {monthlyReport.total_orders} (₹{monthlyReport.total_revenue})
-              </span>
-            </div>
-            <div className="royal-card p-4 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 block">{t.totalOutstanding}</span>
-              <span className="text-xl font-black text-amber-600 mt-1 block">
-                ₹{monthlyReport.outstanding_balance}
-              </span>
-            </div>
-          </div>
-
-        </div>
+        <div className="py-20 text-center text-[#788394] font-bold text-sm">{t.loading}</div>
       ) : (
-        <div className="royal-card p-8 text-center text-slate-400">
-          No report data available for the chosen date.
+        <div className="space-y-4">
+          
+          {/* DAILY VIEW */}
+          {viewMode === 'DAILY' && dailyReport && (
+            <div className="space-y-4">
+              <div className="studio-card p-6 bg-gradient-to-r from-[#17243A] to-[#233653] text-white border border-[#C6A66B]/30 text-center">
+                <span className="text-[11px] font-bold text-[#E8D9B8] uppercase tracking-wider block">
+                  {t.todayNetCash} ({dailyReport.date || dailyReport.report_date})
+                </span>
+                <p className={`text-3xl font-black mt-1 ${(dailyReport.net_cash ?? dailyReport.net_cash_movement ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  ₹{(dailyReport.net_cash ?? dailyReport.net_cash_movement ?? 0)}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5">
+                <div className="studio-card p-4 border-l-4 border-l-emerald-600">
+                  <span className="text-[10px] font-bold text-emerald-800 uppercase block">{t.todayReceived}</span>
+                  <span className="text-xl font-black text-emerald-800 mt-1 block">₹{dailyReport.total_received ?? dailyReport.total_payments_collected ?? 0}</span>
+                </div>
+
+                <div className="studio-card p-4 border-l-4 border-l-rose-500">
+                  <span className="text-[10px] font-bold text-rose-700 uppercase block">{t.todayExpenses}</span>
+                  <span className="text-xl font-black text-rose-600 mt-1 block">₹{dailyReport.total_expenses ?? 0}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MONTHLY VIEW */}
+          {viewMode === 'MONTHLY' && monthlyReport && (
+            <div className="space-y-4">
+              <div className="studio-card p-6 bg-gradient-to-r from-[#17243A] to-[#233653] text-white border border-[#C6A66B]/30 text-center">
+                <span className="text-[11px] font-bold text-[#E8D9B8] uppercase tracking-wider block">
+                  Net Monthly Studio Profit ({monthlyReport.month}/{monthlyReport.year})
+                </span>
+                <p className={`text-3xl font-black mt-1 ${(monthlyReport.net_profit ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  ₹{monthlyReport.net_profit ?? 0}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="studio-card p-3.5">
+                  <span className="text-[10px] font-bold text-[#788394] uppercase block">Collections</span>
+                  <span className="text-base font-black text-emerald-700 mt-1 block">₹{monthlyReport.total_income ?? monthlyReport.total_collected ?? monthlyReport.total_revenue ?? 0}</span>
+                </div>
+                <div className="studio-card p-3.5">
+                  <span className="text-[10px] font-bold text-[#788394] uppercase block">Expenses</span>
+                  <span className="text-base font-black text-rose-600 mt-1 block">₹{monthlyReport.total_expenses ?? 0}</span>
+                </div>
+                <div className="studio-card p-3.5">
+                  <span className="text-[10px] font-bold text-[#788394] uppercase block">Orders</span>
+                  <span className="text-base font-black text-[#17243A] mt-1 block">{monthlyReport.total_orders_count ?? monthlyReport.total_orders ?? 0}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
         </div>
       )}
 

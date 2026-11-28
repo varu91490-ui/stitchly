@@ -3,18 +3,34 @@ import { Link } from 'react-router-dom';
 import { orderService } from '../services/orders';
 import { Order } from '../types';
 import { useTranslation } from '../i18n/LanguageContext';
-import { ShoppingBag, Plus, Calendar, ChevronRight, CheckCircle2 } from 'lucide-react';
+import {
+  ShoppingBag,
+  Plus,
+  Calendar,
+  Search,
+  Clock,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  Filter,
+  User,
+  Scissors
+} from 'lucide-react';
 
 export const OrdersPage: React.FC = () => {
   const { t, language } = useTranslation();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
 
   const statusFilters = [
-    { key: '', label: language === 'kn' ? 'ಎಲ್ಲಾ (All)' : language === 'hi' ? 'सभी (All)' : 'All' },
+    { key: '', label: 'All Orders' },
     { key: 'NEW', label: t.statusNew },
-    { key: 'IN_PROGRESS', label: t.statusStitching },
+    { key: 'MEASURED', label: t.statusMeasured },
+    { key: 'CUTTING', label: t.statusCutting },
+    { key: 'STITCHING', label: t.statusStitching },
+    { key: 'FINISHING', label: t.statusFinishing },
     { key: 'READY', label: t.statusReady },
     { key: 'DELIVERED', label: t.statusDelivered },
   ];
@@ -25,7 +41,7 @@ export const OrdersPage: React.FC = () => {
       const data = await orderService.list({ status: status || undefined });
       setOrders(data);
     } catch (err) {
-      console.error(err);
+      console.error('Failed to load orders:', err);
     } finally {
       setLoading(false);
     }
@@ -33,7 +49,6 @@ export const OrdersPage: React.FC = () => {
 
   useEffect(() => {
     fetchOrders(selectedStatus);
-
     const handleUpdate = () => fetchOrders(selectedStatus);
     window.addEventListener('order_updated', handleUpdate);
     return () => window.removeEventListener('order_updated', handleUpdate);
@@ -44,148 +59,210 @@ export const OrdersPage: React.FC = () => {
       await orderService.update(orderId, { status: newStatus });
       fetchOrders(selectedStatus);
     } catch (err) {
-      console.error('Failed to update order status:', err);
+      console.error('Failed to update status:', err);
     }
   };
 
   const getStatusBadge = (status: string) => {
     const s = status.toUpperCase();
     if (s === 'READY') {
-      return { label: t.statusReady, bg: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+      return { label: t.statusReady, bg: 'bg-emerald-50 text-emerald-800 border-emerald-300' };
     }
     if (s === 'DELIVERED') {
-      return { label: t.statusDelivered, bg: 'bg-purple-100 text-purple-800 border-purple-300' };
+      return { label: t.statusDelivered, bg: 'bg-slate-100 text-slate-700 border-slate-300' };
     }
-    if (s === 'CUTTING' || s === 'STITCHING' || s === 'FINISHING' || s === 'IN_PROGRESS') {
-      return { label: t.statusStitching, bg: 'bg-amber-100 text-amber-900 border-amber-300' };
+    if (s === 'STITCHING' || s === 'CUTTING' || s === 'FINISHING' || s === 'IN_PROGRESS') {
+      return { label: s, bg: 'bg-amber-50 text-amber-900 border-amber-300' };
     }
     if (s === 'MEASURED') {
-      return { label: t.statusMeasured, bg: 'bg-blue-100 text-blue-800 border-blue-300' };
+      return { label: t.statusMeasured, bg: 'bg-blue-50 text-blue-800 border-blue-300' };
     }
-    return { label: t.statusNew, bg: 'bg-slate-100 text-slate-800 border-slate-300' };
+    return { label: t.statusNew, bg: 'bg-[#FAF5EA] text-[#C6A66B] border-[#C6A66B]/40' };
   };
 
+  const isOverdue = (order: Order) => {
+    if (order.status === 'DELIVERED' || order.status === 'CANCELLED') return false;
+    if (!order.expected_delivery_date) return false;
+    return new Date(order.expected_delivery_date) < new Date();
+  };
+
+  const isDueSoon = (order: Order) => {
+    if (order.status === 'DELIVERED' || order.status === 'CANCELLED') return false;
+    if (!order.expected_delivery_date) return false;
+    const diff = (new Date(order.expected_delivery_date).getTime() - Date.now()) / (1000 * 3600 * 24);
+    return diff >= 0 && diff <= 3;
+  };
+
+  const filteredOrders = orders.filter((o) => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      String(o.id).includes(q) ||
+      (o.customer_name && o.customer_name.toLowerCase().includes(q)) ||
+      (o.items && o.items.some((it) => it.garment_name.toLowerCase().includes(q)))
+    );
+  });
+
   return (
-    <div className="space-y-4 animate-fadeIn">
+    <div className="space-y-6 animate-in fade-in duration-300">
       
-      {/* Page Title & Add Button */}
-      <div className="flex items-center justify-between">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#29213D] flex items-center space-x-2">
-            <ShoppingBag className="w-6 h-6 text-[#7653C9]" />
-            <span>{t.navOrders}</span>
+          <h2 className="text-xl sm:text-2xl font-black text-[#17243A] flex items-center space-x-2">
+            <ShoppingBag className="w-6 h-6 text-[#C6A66B]" />
+            <span>{t.allOrders}</span>
           </h2>
-          <p className="text-xs text-slate-500 font-semibold">
-            {orders.length} {language === 'kn' ? 'ಆರ್ಡರ್‌ಗಳು' : language === 'hi' ? 'ऑर्डर' : 'orders'}
+          <p className="text-xs text-[#788394] font-medium mt-0.5">
+            {orders.length} {language === 'kn' ? 'ಆರ್ಡರ್‌ಗಳು ಲಭ್ಯವಿದೆ' : 'active boutique tailoring orders'}
           </p>
         </div>
 
         <Link
           to="/orders/new"
-          className="px-4 py-2.5 bg-[#7653C9] hover:bg-[#603FA8] text-white rounded-2xl font-black text-xs sm:text-sm shadow-royal flex items-center space-x-1.5 transition-all active:scale-95"
+          className="flex items-center space-x-1.5 px-4 py-2 bg-[#17243A] hover:bg-[#233653] text-[#E8D9B8] hover:text-white rounded-xl text-xs font-black shadow-sm transition-all border border-[#C6A66B]/30 self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
-          <span>{t.navNewOrder}</span>
+          <Plus className="w-4 h-4 text-[#C6A66B]" />
+          <span>{t.createNewOrder}</span>
         </Link>
       </div>
 
-      {/* Status Filter Pills */}
-      <div className="flex space-x-2 overflow-x-auto pb-1 scrollbar-none">
-        {statusFilters.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setSelectedStatus(f.key)}
-            className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all shadow-sm ${
-              selectedStatus === f.key
-                ? 'bg-[#7653C9] text-white shadow-royal'
-                : 'bg-white text-slate-600 border border-[#DDD0FF] hover:bg-[#F7F4FF]'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
+      {/* Filter and Search Bar */}
+      <div className="studio-card p-3 sm:p-4 space-y-3">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+          
+          {/* Status Pills */}
+          <div className="flex space-x-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
+            {statusFilters.map((f) => (
+              <button
+                key={f.key}
+                onClick={() => setSelectedStatus(f.key)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  selectedStatus === f.key
+                    ? 'bg-[#17243A] text-[#E8D9B8] shadow-xs'
+                    : 'bg-[#F5F4F0] text-[#202B3C] hover:bg-slate-200'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search Box */}
+          <div className="relative w-full md:w-72 flex-shrink-0">
+            <Search className="w-4 h-4 text-[#788394] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by order #, client name..."
+              className="w-full pl-9 pr-3 py-1.5 bg-[#F5F4F0] border border-[#E5E7EB] rounded-xl text-xs font-medium text-[#202B3C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
+            />
+          </div>
+
+        </div>
       </div>
 
       {/* Orders List */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 font-bold">{t.loading}</div>
-      ) : orders.length === 0 ? (
-        <div className="royal-card p-8 text-center shadow-royal space-y-3">
-          <p className="text-slate-500 font-bold">
-            {language === 'kn' ? 'ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ' : language === 'hi' ? 'कोई ऑर्डर नहीं मिला' : 'No orders found'}
-          </p>
-          <Link
-            to="/orders/new"
-            className="inline-block px-5 py-2.5 bg-[#7653C9] text-white rounded-2xl text-xs font-black shadow-royal"
-          >
-            {t.createNewOrder}
-          </Link>
+        <div className="py-20 text-center text-[#788394] font-bold text-sm">
+          {t.loading}
+        </div>
+      ) : filteredOrders.length === 0 ? (
+        <div className="py-20 text-center studio-card p-8">
+          <ShoppingBag className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-bold text-[#202B3C]">No orders found</p>
+          <p className="text-xs text-[#788394] mt-1">Try changing filters or create a new order.</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {orders.map((order) => {
+        <div className="grid grid-cols-1 gap-3.5">
+          {filteredOrders.map((order) => {
             const badge = getStatusBadge(order.status);
+            const overdue = isOverdue(order);
+            const dueSoon = isDueSoon(order);
+
             return (
               <div
                 key={order.id}
-                className="royal-card p-4 hover:border-[#7653C9]/40 shadow-royal transition-all"
+                className="studio-card p-4 sm:p-5 hover:shadow-studio transition-all border border-[#E5E7EB] hover:border-[#C6A66B]/50 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                  <Link to={`/orders/${order.id}`} className="min-w-0 flex-1 block">
-                    <div className="flex items-center space-x-2">
-                      <span className="font-extrabold text-sm text-[#7653C9]">#{order.id}</span>
-                      <h3 className="font-black text-base text-[#29213D] truncate">{order.customer_name || t.customerName}</h3>
-                      <span className={`text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border ${badge.bg}`}>
-                        {badge.label}
+                {/* Left: Order Info & Customer */}
+                <div className="space-y-2 min-w-0">
+                  <div className="flex items-center space-x-2.5 flex-wrap">
+                    <span className="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-[#17243A] text-[#C6A66B]">
+                      #{order.id}
+                    </span>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${badge.bg}`}>
+                      {badge.label}
+                    </span>
+                    {overdue && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 flex items-center space-x-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        <span>OVERDUE</span>
                       </span>
-                    </div>
+                    )}
+                    {dueSoon && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 flex items-center space-x-1">
+                        <Clock className="w-3 h-3" />
+                        <span>DUE SOON</span>
+                      </span>
+                    )}
+                  </div>
 
-                    <p className="text-xs text-slate-500 font-semibold mt-1">
-                      {order.items.map((it) => `${it.garment_name} (${it.quantity})`).join(', ') || t.garments}
-                    </p>
-
-                    <div className="flex items-center space-x-4 text-xs text-slate-500 mt-2">
-                      <span>{t.date}: {new Date(order.order_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}</span>
+                  <div>
+                    <Link
+                      to={`/customers/${order.customer_id}`}
+                      className="text-base font-extrabold text-[#17243A] hover:text-[#C6A66B] transition-colors"
+                    >
+                      {order.customer_name || 'Client'}
+                    </Link>
+                    <div className="flex items-center space-x-3 text-xs text-[#788394] mt-0.5 font-medium">
+                      <span>{t.date}: {new Date(order.order_date).toLocaleDateString()}</span>
                       {order.expected_delivery_date && (
-                        <span className="flex items-center space-x-1 text-[#7653C9] font-bold">
-                          <Calendar className="w-3.5 h-3.5" />
-                          <span>{t.deliveryDate}: {new Date(order.expected_delivery_date).toLocaleDateString(language === 'kn' ? 'kn-IN' : 'en-IN')}</span>
+                        <span>
+                          • {t.deliveryDate}: <strong className="text-[#17243A]">{new Date(order.expected_delivery_date).toLocaleDateString()}</strong>
                         </span>
                       )}
                     </div>
-                  </Link>
+                  </div>
 
-                  <div className="flex sm:flex-col justify-between sm:items-end border-t sm:border-t-0 pt-2 sm:pt-0 border-[#DDD0FF]/40">
-                    <div className="text-left sm:text-right">
-                      <p className="text-xs text-slate-500 font-bold">{t.totalAmount}: ₹{order.total_amount}</p>
-                      <p className={`text-sm font-black ${order.remaining_balance > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
-                        {t.balanceDue}: ₹{order.remaining_balance}
-                      </p>
-                    </div>
-
-                    {order.status !== 'DELIVERED' && (
-                      <div className="flex space-x-1.5 mt-2">
-                        {order.status !== 'READY' ? (
-                          <button
-                            type="button"
-                            onClick={() => handleQuickStatusChange(order.id, 'READY')}
-                            className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[11px] font-bold shadow-sm transition-all"
-                          >
-                            ✓ {t.statusReady}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleQuickStatusChange(order.id, 'DELIVERED')}
-                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold shadow-sm transition-all"
-                          >
-                            ✓ {t.statusDelivered}
-                          </button>
-                        )}
-                      </div>
-                    )}
+                  {/* Garment Chips */}
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {order.items.map((it, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center space-x-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#F5F4F0] text-[#202B3C] border border-[#E5E7EB]"
+                      >
+                        <Scissors className="w-3 h-3 text-[#C6A66B]" />
+                        <span>{it.garment_name} x {it.quantity}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
+
+                {/* Right: Financial Balances & Actions */}
+                <div className="flex items-center justify-between md:justify-end space-x-4 pt-3 md:pt-0 border-t md:border-t-0 border-[#E5E7EB]">
+                  <div className="text-right">
+                    <span className="text-[10px] font-bold text-[#788394] uppercase tracking-wider block">
+                      Total: ₹{order.total_amount}
+                    </span>
+                    <span className="text-sm font-black text-[#17243A] block">
+                      ₹{order.remaining_balance > 0 ? `Due: ₹${order.remaining_balance}` : 'Fully Paid'}
+                    </span>
+                    <span className="text-[10px] text-emerald-700 font-bold block">
+                      Paid: ₹{order.paid_amount}
+                    </span>
+                  </div>
+
+                  <Link
+                    to={`/orders/${order.id}`}
+                    className="p-2.5 rounded-xl bg-[#F5F4F0] hover:bg-[#17243A] text-slate-700 hover:text-[#E8D9B8] transition-all flex items-center justify-center border border-[#E5E7EB]"
+                    title="View Full Order Details"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </Link>
+                </div>
+
               </div>
             );
           })}
