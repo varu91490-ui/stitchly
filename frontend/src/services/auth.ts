@@ -1,4 +1,4 @@
-import { request, setAuthToken, removeAuthToken } from './api';
+import { request, setAuthToken, removeAuthToken, BASE_URL } from './api';
 import { User, TokenResponse } from '../types';
 
 export const authService = {
@@ -31,7 +31,6 @@ export const authService = {
     formData.append('username', username);
     formData.append('password', password);
 
-    const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
     const response = await fetch(`${BASE_URL}/auth/login`, {
       method: 'POST',
       headers: {

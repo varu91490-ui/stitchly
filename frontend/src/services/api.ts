@@ -1,4 +1,6 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+// In production, fallback to the public Render backend URL; in development, use localhost
+export const BASE_URL = import.meta.env.VITE_API_URL || 
+  (import.meta.env.PROD ? 'https://stitchly-backend.onrender.com/api/v1' : 'http://localhost:8000/api/v1');
 
 export function getAuthToken(): string | null {
   return localStorage.getItem('stitchly_token');
