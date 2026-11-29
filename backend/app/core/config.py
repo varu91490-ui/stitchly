@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     # Database (MySQL 8.0)
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", 
-        "mysql+pymysql://root:varshinidbms123@localhost:3306/stitchly_db?charset=utf8mb4"
+        "mysql+pymysql://root:varshinidbms123@127.0.0.1:3306/stitchly_db?charset=utf8mb4"
     )
 
     # CORS
@@ -27,6 +27,13 @@ class Settings(BaseSettings):
         "https://my-tailoring-account.vercel.app",
         "*"
     ]
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def assemble_db_url(cls, v: str) -> str:
+        if isinstance(v, str):
+            return v.replace("@localhost:", "@127.0.0.1:")
+        return v
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
