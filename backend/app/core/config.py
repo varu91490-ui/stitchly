@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     # Database (MySQL 8.0)
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", 
-        "mysql+pymysql://root:varshinidbms@localhost:3306/stitchly_db?charset=utf8mb4"
+        "mysql+pymysql://root:varshinidbms123@localhost:3306/stitchly_db?charset=utf8mb4"
     )
 
     # CORS
