@@ -39,17 +39,29 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
+        origins = []
         if isinstance(v, str):
             if v.startswith("[") and v.endswith("]"):
                 import json
                 try:
-                    return json.loads(v)
+                    origins = json.loads(v)
                 except Exception:
                     pass
-            return [i.strip() for i in v.split(",") if i.strip()]
+            else:
+                origins = [i.strip() for i in v.split(",") if i.strip()]
         elif isinstance(v, list):
-            return v
-        return []
+            origins = list(v)
+        
+        # Always allow official Embarko and local origins
+        guaranteed = [
+            "https://stitchly.embarko.app",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
+        ]
+        for g in guaranteed:
+            if g not in origins:
+                origins.append(g)
+        return origins
 
     model_config = SettingsConfigDict(
         case_sensitive=True,
