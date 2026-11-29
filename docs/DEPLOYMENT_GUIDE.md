@@ -43,7 +43,7 @@ This guide provides end-to-end instructions for deploying the production system:
    | `CORS_ORIGINS` | `https://your-app.vercel.app,http://localhost:5173` |
 
 6. Click **Deploy Web Service**.
-7. Once deployed, note your backend URL: e.g. `https://stitchly-backend.onrender.com`.
+7. Once deployed, note your backend URL: e.g. `https://stitchly-diw7.onrender.com`.
 
 ---
 
@@ -60,7 +60,7 @@ This guide provides end-to-end instructions for deploying the production system:
 5. Configure Environment Variables in Vercel:
    | Variable | Value |
    |---|---|
-   | `VITE_API_URL` | `https://stitchly-backend.onrender.com/api/v1` |
+   | `VITE_API_URL` | `https://stitchly-diw7.onrender.com/api/v1` |
 
 6. Click **Deploy**.
 7. Once finished, visit your Vercel URL on an Android device:

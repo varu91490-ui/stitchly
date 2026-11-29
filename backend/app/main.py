@@ -35,6 +35,38 @@ try:
 except Exception as e:
     print(f"Notice: Table auto-creation encountered: {e}")
 
+# Safe non-destructive column sync for MySQL & TiDB Cloud
+def sync_db_columns():
+    try:
+        if not settings.DATABASE_URL.startswith("mysql"):
+            return
+        from sqlalchemy import text
+        columns_to_add = [
+            ("users", "shop_name", "VARCHAR(150) NULL"),
+            ("users", "phone", "VARCHAR(30) NULL"),
+            ("users", "preferred_language", "VARCHAR(10) DEFAULT 'kn'"),
+            ("users", "is_demo", "BOOLEAN DEFAULT FALSE"),
+            ("customers", "address", "TEXT NULL"),
+            ("orders", "design_ref", "VARCHAR(100) NULL"),
+            ("orders", "fabric_ref", "VARCHAR(100) NULL"),
+            ("order_items", "design_ref", "VARCHAR(100) NULL"),
+            ("order_items", "fabric_ref", "VARCHAR(100) NULL"),
+            ("order_items", "notes", "TEXT NULL"),
+        ]
+        with engine.connect() as conn:
+            for table, col, col_type in columns_to_add:
+                try:
+                    res = conn.execute(text(f"SHOW COLUMNS FROM `{table}` LIKE '{col}'")).fetchone()
+                    if not res:
+                        conn.execute(text(f"ALTER TABLE `{table}` ADD COLUMN `{col}` {col_type}"))
+                        conn.commit()
+                except Exception as ex:
+                    print(f"Notice: schema check for {table}.{col}: {ex}")
+    except Exception as e:
+        print(f"Notice: Column sync encountered: {e}")
+
+sync_db_columns()
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Smart Multilingual Tailoring & Boutique Management Platform",
